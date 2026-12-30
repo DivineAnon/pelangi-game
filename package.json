@@ -1,0 +1,25 @@
+{
+  "name": "petualangan-pelangi",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @pelangi/web",
+    "build": "npm run build -w @pelangi/web",
+    "test": "vitest run packages apps/web",
+    "e2e": "playwright test",
+    "typecheck": "tsc --noEmit -p packages && tsc --noEmit -p apps/web && tsc --noEmit -p apps/api",
+    "dev:api": "npm run dev -w @pelangi/api",
+    "db": "docker compose up -d --wait && npm run db -w @pelangi/api",
+    "test:api": "npm test -w @pelangi/api",
+    "native": "npm run native -w @pelangi/web",
+    "tunnel": "sh scripts/tunnel.sh"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  }
+}

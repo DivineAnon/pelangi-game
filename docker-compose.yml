@@ -1,0 +1,10 @@
+# Development database only. Port 5433, so it does not clash with another Postgres on 5432.
+name: pelangi
+services:
+  db:
+    image: postgres:16-alpine
+    ports: ["127.0.0.1:5433:5432"]
+    environment: { POSTGRES_USER: pelangi, POSTGRES_PASSWORD: pelangi-dev, POSTGRES_DB: pelangi }
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U pelangi"], interval: 2s, timeout: 3s, retries: 20 }
+volumes: { db: {} }
