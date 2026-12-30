@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Petualangan Pelangi</string>
+    <string name="title_activity_main">Petualangan Pelangi</string>
+    <string name="package_name">id.petualanganpelangi.app</string>
+    <string name="custom_url_scheme">id.petualanganpelangi.app</string>
+</resources>
