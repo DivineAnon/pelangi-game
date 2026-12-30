@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,56216,a=>{"use strict";a.s(["f",0,async function(a,b=256){let c=new Image(b,b);return c.src=`data:image/svg+xml,${encodeURIComponent(a.replace("<svg ",`<svg width="${b}" height="${b}" `))}`,await c.decode(),c}])}]);
