@@ -1,0 +1,98 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-sunny: #ffb84d;
+  --color-nature: #5cc9b0;
+  --color-sky: #75a8f7;
+  --color-magic: #b58ae8;
+  --color-rose: #f2647c;
+  --color-ink: #3b2a63;
+  --font-display: var(--font-baloo), system-ui, sans-serif;
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+}
+
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  background: #bfe6ff; color: var(--color-ink); font-family: var(--font-sans);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:focus-visible { outline: 4px solid var(--color-ink); outline-offset: 4px; }
+
+@layer components {
+  .screen { position: fixed; inset: 0; background: linear-gradient(#8fd0ff, #d9f1ff 62%, #fff3d6); }
+  .safe {
+    padding: max(0.875rem, env(safe-area-inset-top)) max(0.875rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom)) max(0.875rem, env(safe-area-inset-left));
+  }
+
+  /* A painted wooden block: flat colour on a darker side that disappears when pressed. */
+  .toy {
+    --side: 6px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; flex: none;
+    min-height: 64px; min-width: 64px; cursor: pointer; touch-action: manipulation;
+    font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 1; color: var(--color-ink);
+    background: var(--face); box-shadow: 0 var(--side) 0 var(--edge);
+    transition: transform 90ms, box-shadow 90ms;
+  }
+  .toy:active { transform: translateY(var(--side)); box-shadow: 0 0 0 var(--edge); }
+  .toy-wide { padding: 0.25rem 1.75rem; border-radius: 1.5rem; }
+  .toy-round { width: 64px; height: 64px; border-radius: 50%; }
+  .toy-sunny { --face: #ffb84d; --edge: #d98a1c; }
+  .toy-nature { --face: #5cc9b0; --edge: #35937e; }
+  .toy-sky { --face: #75a8f7; --edge: #4a78c4; }
+  .toy-magic { --face: #b58ae8; --edge: #855cba; }
+  .toy-white { --face: #fff; --edge: #b9c6e4; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 0.4rem; min-height: 48px; padding: 0 1rem 0 0.6rem;
+    border-radius: 999px; background: #fff; font-family: var(--font-display); font-weight: 700; font-size: 1.4rem;
+  }
+}
+
+@keyframes pop-in { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes confetti { from { transform: translateY(-12vh) rotate(0); } to { transform: translateY(112vh) rotate(680deg); } }
+@keyframes breathe { 50% { transform: scale(1.06); } }
+.pop-in { animation: pop-in 480ms cubic-bezier(0.3, 1.3, 0.6, 1) both; }
+.breathe { animation: breathe 1.8s ease-in-out infinite; }
+.confetti { position: absolute; top: 0; width: 14px; height: 22px; border-radius: 4px; animation: confetti linear both; }
+@media (prefers-reduced-motion: reduce) {
+  .pop-in, .breathe { animation: none; }
+  .confetti { display: none; }
+}
+
+.map-island {
+  position: absolute; left: var(--lx); top: var(--ly); translate: -50% -50%;
+  width: min(21vw, 40vh, 15rem); display: grid; justify-items: center; cursor: pointer; border-radius: 2rem;
+  transition: transform 120ms;
+}
+.map-island:active { transform: scale(0.95); }
+.map-island > svg { width: 100%; }
+.map-label {
+  margin-top: -0.6rem; padding: 0.2rem 1rem; border-radius: 999px; background: #fff; white-space: nowrap;
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(1rem, 2.1vw, 1.45rem);
+}
+.map-island[data-open='true'] .map-label { background: var(--color-sunny); }
+.map-you { position: absolute; top: -14%; width: 34%; }
+@media (orientation: portrait) {
+  .map-island { left: var(--px); top: var(--py); width: min(40vw, 19vh, 16rem); }
+  .map-label { font-size: 1.05rem; }
+}
+
+/* The parent area: quiet paper instead of toys, same colours and type. */
+.paper { position: fixed; inset: 0; z-index: 40; background: #eef5fd; overflow-y: auto; touch-action: pan-y; user-select: text; -webkit-user-select: text; font-weight: 600; line-height: 1.45; }
+.card { background: #fff; border-radius: 1.25rem; padding: 1.25rem; }
+.card h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.2; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; padding: 0.4rem 1.25rem; border-radius: 0.9rem;
+  font-weight: 800; cursor: pointer; background: #dfeafa; color: var(--color-ink);
+}
+.btn:hover { background: #cfe0f7; }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn-main { background: var(--color-ink); color: #fff; }
+.btn-main:hover { background: #52408a; }
+.btn-danger { background: #fde4e8; color: #9b1c36; }
+.btn-danger:hover { background: #fbd0d8; }
+.btn[aria-pressed='true'], .btn[aria-current='page'] { background: var(--color-ink); color: #fff; }
+.field { display: grid; gap: 0.35rem; font-weight: 800; }
+.field input, .field select { min-height: 48px; width: 100%; padding: 0 0.9rem; border-radius: 0.9rem; border: 2px solid #b9c9e2; background: #fff; font: inherit; font-weight: 600; color: inherit; }
