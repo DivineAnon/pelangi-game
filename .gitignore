@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+.env*
+.DS_Store
+e2e/.results
+dist
+apps/api/src/generated
+!.env.example
+!.env.development
+out-public
+.impeccable/hook.cache.json

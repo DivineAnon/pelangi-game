@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "apps/web/out-public/_next/static/chunks/0q6hz4onqqss5.js"
+        ],
+        "createdAt": "2026-12-30T04:44:17.639Z",
+        "reason": "Claude decided: build output; the border is the answer line in Gate.tsx:30, whose element has no rounded corners"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "apps/web/out-public/_next/static/chunks/2_rhe6gwcjrsc.css"
+        ],
+        "createdAt": "2026-12-30T06:52:21.133Z",
+        "reason": "Claude decided: build output; no rule combines a side border with a radius, border-b-4 is only the answer line in Gate.tsx:30"
+      }
+    ]
+  }
+}
