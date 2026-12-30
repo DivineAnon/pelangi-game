@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "nodenext", "moduleResolution": "nodenext", "outDir": "dist", "rootDir": "../..",
+    "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true, "types": ["node"],
+    "experimentalDecorators": true, "emitDecoratorMetadata": true, "strictPropertyInitialization": false, "rewriteRelativeImportExtensions": true, "sourceMap": true
+  },
+  "include": ["src"]
+}
