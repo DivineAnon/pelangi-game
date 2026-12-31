@@ -1,3 +1,4 @@
+import { memoryQuestions, SKILLS, spaceQuestion, type Skill } from './brain.ts';
 import { COUNT_LIMIT, MAX_LEVEL } from './difficulty.ts';
 import { shuffle } from './rounds.ts';
 import { olderMakers } from './questions-older.ts';
@@ -16,6 +17,10 @@ export interface Question {
   hint: Spoken;
   /** Said after the right answer. */
   tell?: Spoken;
+  /** What it is about: a kind of brain teaser, or an English word or rule. */
+  item?: string;
+  /** A card to look at; it does not count as a question. */
+  learn?: boolean;
 }
 /** a belongs to b like c belongs to the answer. */
 export interface Analogy { a: Text; b: Text; c: Text; answer: Text; wrong: Text[] }
@@ -23,6 +28,7 @@ export interface WordQuestion { kind: 'same' | 'opposite' | 'gap' | 'spelling'; 
 export interface QuizContent {
   /** Drawings that belong together; no drawing fits in two groups. */
   groups: Face[][];
+  groupNames: Text[];
   /** Drawings with one clear name. */
   words: Face[];
   name: (face: Face) => Text;
@@ -41,7 +47,7 @@ const SHAPES = ['circle', 'square', 'triangle', 'star', 'heart', 'diamond'];
 const [LIGHT, DARK] = ['#FFB84D', '#6A45A8']; // also differ in brightness, for children who cannot tell the colors apart
 const t = (id: string, en: string): Text => ({ id, en });
 
-/** Five questions for one play. They take `rand` so tests can fix the outcome. */
+/** Five questions for one play; brain teasers ask one of each kind. They take `rand` so tests can fix the outcome. */
 export function makeQuestions(kind: QuizKind, age: AgeGroup, level: number, lang: Lang, c: QuizContent, rand: () => number = Math.random): Question[] {
   const l = Math.min(MAX_LEVEL, Math.max(1, level));
   const int = (from: number, to: number) => from + Math.floor(rand() * (to - from + 1));
@@ -56,11 +62,6 @@ export function makeQuestions(kind: QuizKind, age: AgeGroup, level: number, lang
   const young: YoungAge = isOlder(age) ? '5-6' : age;
   const extra = l === MAX_LEVEL ? 3 : 2; // wrong answers
 
-  const same = () => {
-    const group = one(c.groups);
-    const face = one(group);
-    return make(face, some(but(l > 1 ? group : c.words, face), 2), { show: [face], ask: t('Cari gambar yang sama!', 'Find the same picture!'), hint: t('Lihat gambar di atas, lalu cari kembarannya.', 'Look at the picture on top, then find its twin.') });
-  };
   const odd = () => {
     const [group, other] = some(c.groups, 2) as [Face[], Face[]];
     const alike = l === 1 ? Array<Face>(2).fill(one(group)) : some(group, extra);
@@ -69,8 +70,9 @@ export function makeQuestions(kind: QuizKind, age: AgeGroup, level: number, lang
   };
   const pattern = () => {
     const [a, b, d] = some(SHAPES, 3).map((s, i) => `shape:${s}:${[LIGHT, DARK, '#5CC9B0'][i]}`) as [Face, Face, Face];
-    const row = [[a, b, a, b, a], [a, a, b, a, a], [a, b, d, a, b]][l - 1]!;
-    const next = l === 3 ? d : b;
+    const step = age === '3-4' ? 1 : l;
+    const row = [[a, b, a, b, a], [a, a, b, a, a], [a, b, d, a, b]][step - 1]!;
+    const next = step === 3 ? d : b;
     return make(next, but([a, b, d], next), { show: [...row, '=?'], ask: t('Apa berikutnya?', 'What comes next?'), hint: t('Sebutkan urutannya dari kiri, pelan-pelan.', 'Say the row out loud from the left, slowly.') });
   };
   const pair = () => {
@@ -86,6 +88,12 @@ export function makeQuestions(kind: QuizKind, age: AgeGroup, level: number, lang
   const relation = () => {
     const r = one(c.relations);
     return make(r.answer, r.others, { show: [...r.show, '=?'], cols: 2, ask: r.ask, hint: t('Lihat dua gambar di atas. Apa hubungannya?', 'Look at the two pictures on top. How do they belong together?') });
+  };
+
+  const riddle = () => {
+    const [right, ...not] = some(c.groups.map((group, i) => ({ face: one(group), name: c.groupNames[i]! })), extra + 1) as [{ face: Face; name: Text }, ...{ face: Face; name: Text }[]];
+    const said = (lang: Lang, no: string, and: string) => not.map((x) => `${no} ${x.name[lang]}`).join(and);
+    return make(right.face, not.map((x) => x.face), { show: [], ask: t(`Aku ${said('id', 'bukan', ', ')}. Siapa aku?`, `I am ${said('en', 'not', ', ')}. What am I?`), hint: t('Coret satu per satu yang bukan.', 'Cross out what it is not, one by one.'), tell: t(`Betul! ${c.name(right.face).id}!`, `Yes! ${c.name(right.face).en}!`) });
   };
 
   const hear = () => {
@@ -145,12 +153,21 @@ export function makeQuestions(kind: QuizKind, age: AgeGroup, level: number, lang
     return make(`=${n}`, wrong.map((x) => `=${x}`), { show: [`=${a}`, minus ? '=−' : '=+', `=${b}`, '==', '=?'], ask: t(`${a} ${id} ${b}, jadi berapa?`, `What is ${a} ${en} ${b}?`), hint: minus ? t(`Mulai dari ${a}, lalu hitung mundur ${b} kali.`, `Start at ${a} and count back ${b} times.`) : t(`Mulai dari ${a}, lalu hitung maju ${b} kali.`, `Start at ${a} and count on ${b} times.`), tell: t(`${a} ${id} ${b} jadi ${n}!`, `${a} ${en} ${b} is ${n}!`) });
   };
 
-  const kinds: Record<QuizKind, Record<YoungAge, (() => Question)[]>> = {
-    logic: { '3-4': [same, odd], '4-5': [pattern, pair], '5-6': [matrix, relation] },
+  const kinds: Record<'language' | 'math', Record<YoungAge, (() => Question)[]>> = {
     language: { '3-4': [hear], '4-5': [syllable], '5-6': [read, opposite] },
     math: { '3-4': [compare], '4-5': [missing, compare], '5-6': [sum(false), sum(true)] },
   };
-  const makers = isOlder(age) ? shuffle(olderMakers(kind, age, l, lang, c, { int, some, one, make }), rand) : kinds[kind][young];
+  const tools = { int, some, one, make };
+  if (kind === 'logic') {
+    const [pictures, numbers, words, logic] = isOlder(age) ? olderMakers(kind, age, l, lang, c, tools)
+      : { '3-4': [pattern, compare, pair, odd], '4-5': [pattern, missing, pair, odd], '5-6': [matrix, missing, relation, riddle] }[age];
+    const kindOf: Record<Skill, () => Question[]> = {
+      pattern: () => [pictures!()], numbers: () => [numbers!()], words: () => [words!()], logic: () => [logic!()],
+      memory: () => memoryQuestions(age, l, lang, c, tools), space: () => [spaceQuestion(age, l, SHAPES, tools)],
+    };
+    return shuffle(SKILLS, rand).flatMap((skill) => kindOf[skill]().map((q) => ({ ...q, item: skill })));
+  }
+  const makers = isOlder(age) ? shuffle(olderMakers(kind, age, l, lang, c, tools), rand) : kinds[kind][young];
   const seen = new Set<string>();
   return Array.from({ length: QUESTIONS }, (_, i) => {
     const next = makers[i % makers.length]!;

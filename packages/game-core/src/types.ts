@@ -43,7 +43,7 @@ export interface GameSession {
   /** Rounds solved on the first try. Used for difficulty and parent reports, never shown to the child. */
   score: number;
   rounds: number;
-  /** What did not go well yet and comes back in the next play; only the English game fills it. */
+  /** What did not go well: English words and rules that come back in the next play, or kinds of brain teasers for the parent report. */
   missed?: string[];
 }
 

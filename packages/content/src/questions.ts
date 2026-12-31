@@ -15,6 +15,7 @@ const groups = [
 /** What the three quiz games ask about. */
 export const quizContent: QuizContent = {
   groups,
+  groupNames: [t('makanan', 'food'), t('alat musik', 'an instrument'), t('benda langit', 'something in the sky'), t('hewan', 'an animal')],
   older: olderQuiz,
   words: [...groups.flat(), 'house', 'ball', 'book', 'hat', 'key', 'car', 'boat', 'kite', 'umbrella', 'egg', 'fish', 'pencil', 'balloon'],
   name: (face) => {

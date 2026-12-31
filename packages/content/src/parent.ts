@@ -1,4 +1,4 @@
-import type { Activity, Text } from '@pelangi/game-core';
+import type { Activity, Skill, Strength, Text } from '@pelangi/game-core';
 
 const t = (id: string, en: string): Text => ({ id, en });
 
@@ -18,6 +18,8 @@ export const pui = {
   learning: t('Yang sudah dijelajahi', 'What they explored'),
   learningNote: t('Menunjukkan seberapa sering anak mencoba, bukan seberapa pintar.', 'Shows how often your child tried things, not how clever they are.'),
   times: t('kali', 'times'),
+  thinking: t('Kekuatan di Asah Otak', 'Strengths in Brain Teasers'),
+  thinkingNote: t('Dari 10 permainan Asah Otak terakhir. Soalnya mengikuti umur dan kemampuan anak. Ini bukan tes IQ dan tidak membandingkan dengan anak lain.', 'From the last 10 plays of Brain Teasers. The questions follow your child\'s age and level. This is not an IQ test and does not compare with other children.'),
   history: t('Kegiatan terakhir', 'Latest activities'), historyEmpty: t('Permainan yang selesai akan muncul di sini.', 'Finished games will show up here.'),
   nickname: t('Nama panggilan (boleh dikosongkan)', 'Nickname (optional)'),
   age: t('Kelompok umur', 'Age group'), character: t('Karakter', 'Character'), language: t('Bahasa', 'Language'), sound: t('Suara', 'Sound'), music: t('Musik', 'Music'),
@@ -54,6 +56,14 @@ export const activityNames: Record<Activity, Text> = {
   new: t('Belum dicoba', 'Not tried yet'), started: t('Mulai mencoba', 'Getting started'), active: t('Aktif', 'Active'), growing: t('Berkembang', 'Growing'),
 };
 
+export const skillNames: Record<Skill, Text> = {
+  pattern: t('Pola gambar', 'Picture patterns'), numbers: t('Angka dan jumlah', 'Numbers and amounts'), words: t('Hubungan kata dan benda', 'How words and things relate'),
+  logic: t('Logika', 'Logic'), memory: t('Ingatan', 'Memory'), space: t('Bentuk dan ruang', 'Shapes and space'),
+};
+export const strengthNames: Record<Strength, Text> = {
+  few: t('Main 3 kali dulu', 'Play 3 times first'), practice: t('Perlu latihan', 'Needs practice'), steady: t('Cukup baik', 'Doing well'), strong: t('Kuat', 'Strong'),
+};
+
 export const apiErrors: Record<string, Text> = {
   offline: t('Tidak bisa terhubung. Periksa internet, lalu coba lagi.', 'No connection. Check your internet and try again.'),
   wrong_login: t('Email atau kata sandi salah.', 'Wrong email or password.'),
@@ -67,11 +77,11 @@ export const apiErrors: Record<string, Text> = {
 };
 
 /** Stored with the parent's consent. Change it whenever the policy below changes. */
-export const POLICY_VERSION = '2026-12-31';
+export const POLICY_VERSION = '2027-01-01';
 export const policy: { title: Text; text: Text }[] = [
   { title: t('Yang kami simpan', 'What we keep'), text: t(
-    'Kelompok umur, karakter, nama panggilan bila Anda mengisinya, pengaturan, dan kegiatan bermain: permainan yang selesai, kata bahasa Inggris yang perlu diulang, misi, hadiah, dan lama bermain per hari. Kami tidak meminta nama lengkap, tanggal lahir, foto, atau lokasi anak.',
-    "Age group, character, a nickname if you enter one, settings, and play activity: finished games, English words to practise again, quests, rewards and time played per day. We never ask for your child's full name, birthday, photos or location.") },
+    'Kelompok umur, karakter, nama panggilan bila Anda mengisinya, pengaturan, dan kegiatan bermain: permainan yang selesai, kata bahasa Inggris yang perlu diulang, jenis soal Asah Otak yang masih sulit, misi, hadiah, dan lama bermain per hari. Kami tidak meminta nama lengkap, tanggal lahir, foto, atau lokasi anak.',
+    "Age group, character, a nickname if you enter one, settings, and play activity: finished games, English words to practise again, kinds of brain teasers that are still hard, quests, rewards and time played per day. We never ask for your child's full name, birthday, photos or location.") },
   { title: t('Di mana disimpan', 'Where it is kept'), text: t(
     'Tanpa akun, semuanya hanya ada di perangkat ini. Dengan akun, data yang sama disimpan juga di server kami bersama email Anda dan kata sandi yang sudah diacak.',
     'Without an account, everything stays on this device. With an account, the same data is also kept on our server with your email and a scrambled form of your password.') },

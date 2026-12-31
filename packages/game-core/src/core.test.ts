@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  adaptLevel, applyEvent, BODY_RADIUS, buildReport, emptySave, makeCountRounds, mergeSync, moveOnIsland, newChild, newProfile, parseEvent, parseSave, secondsLeft, upgradeV1,
+  adaptLevel, applyEvent, BODY_RADIUS, buildReport, emptySave, makeCountRounds, mergeSync, moveOnIsland, newChild, newProfile, parseEvent, parseSave, skillReport, secondsLeft, upgradeV1,
   type AgeGroup, type Catalog, type GameEvent, type Profile, type QuestDef,
 } from './index.ts';
 
@@ -156,4 +156,13 @@ describe('parents', () => {
     expect(secondsLeft(p, '2026-12-31')).toBe(900);
     expect(secondsLeft(fresh())).toBe(Infinity);
   });
+});
+
+it('tells parents about each kind of brain teaser, but only after enough plays', () => {
+  const play = (...missed: string[]) => ({ game: 'brain-teasers', rounds: 6, missed });
+  const old = { game: 'brain-teasers', rounds: 5 };
+  expect(new Set(skillReport([old, old, old, play(), play()]).map((x) => x.strength))).toEqual(new Set(['few']));
+  const r = Object.fromEntries(skillReport([play('memory', 'logic'), play('memory'), play('memory', 'logic'), { ...play('space'), game: 'english' }, play()]).map((x) => [x.skill, x.strength]));
+  expect(r).toEqual({ pattern: 'strong', numbers: 'strong', words: 'strong', space: 'strong', logic: 'steady', memory: 'practice' });
+  expect(skillReport([...Array(10).fill(play('memory')), ...Array(10).fill(play())]).every((x) => x.strength === 'strong')).toBe(true); // progress shows
 });

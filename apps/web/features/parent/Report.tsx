@@ -1,6 +1,6 @@
 'use client';
-import { activityNames, categoryNames, categoryOf, games, pui } from '@pelangi/content';
-import { buildReport, dayKey, type Lang, type Profile } from '@pelangi/game-core';
+import { activityNames, categoryNames, categoryOf, games, pui, skillNames, strengthNames } from '@pelangi/content';
+import { buildReport, dayKey, skillReport, type Lang, type Profile } from '@pelangi/game-core';
 
 const minutes = (seconds = 0) => (seconds ? Math.max(1, Math.round(seconds / 60)) : 0);
 
@@ -46,6 +46,18 @@ export function Report({ profile, lang }: { profile: Profile; lang: Lang }) {
               <span className="flex-1 font-extrabold">{categoryNames[c.category][lang]}</span>
               <span className="tabular-nums">{c.count} {pui.times[lang]}</span>
               <span className={`min-w-32 rounded-full px-3 py-1 text-center text-sm font-extrabold ${{ new: 'bg-[#eef5fd]', started: 'bg-[#fff0d6]', active: 'bg-sunny', growing: 'bg-nature' }[c.activity]}`}>{activityNames[c.activity][lang]}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="card">
+        <h2>{pui.thinking[lang]}</h2>
+        <p className="mt-1 text-sm">{pui.thinkingNote[lang]}</p>
+        <ul className="mt-3 divide-y-2 divide-[#eef5fd]">
+          {skillReport(profile.sessions).map(({ skill, strength }) => (
+            <li key={skill} className="flex items-center gap-3 py-2.5">
+              <span className="flex-1 font-extrabold">{skillNames[skill][lang]}</span>
+              <span className={`min-w-32 rounded-full px-3 py-1 text-center text-sm font-extrabold ${{ few: 'bg-[#eef5fd]', practice: 'bg-[#fff0d6]', steady: 'bg-sunny', strong: 'bg-nature' }[strength]}`}>{strengthNames[strength][lang]}</span>
             </li>
           ))}
         </ul>

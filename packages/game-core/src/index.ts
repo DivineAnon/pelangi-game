@@ -7,3 +7,4 @@ export * from './report.ts';
 export * from './rounds.ts';
 export * from './questions.ts';
 export * from './english.ts';
+export * from './brain.ts';

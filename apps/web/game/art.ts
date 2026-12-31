@@ -139,11 +139,12 @@ function sceneSvg(id: string): string {
 
 export const hasArt = (id: string) => id in thingArt;
 
-/** Finds any drawing by key: a thing, `animal:lion`, `shape:circle:#F2647C`, `habitat:sea` or `scene:village`. */
+/** Finds any drawing by key: a thing, `animal:lion`, `shape:circle:#F2647C`, `grid:110010000`, `habitat:sea` or `scene:village`. */
 export function artSvg(key: string): string {
   const [kind, id, color] = key.split(':');
   if (kind === 'animal') return faceSvg(animalById.get(id!)!.look);
   if (kind === 'shape') return svg('0 0 100 100', `<g fill="${color}">${shapeArt[id!]}</g>`);
+  if (kind === 'grid') return svg('0 0 100 100', [...id!].map((b, i) => `<rect x="${4 + (i % 3) * 31}" y="${4 + Math.floor(i / 3) * 31}" width="30" height="30" rx="5" fill="${b === '1' ? '#6A45A8' : '#E6DDF5'}"/>`).join(''));
   if (kind === 'habitat') return svg('0 0 200 200', habitatArt[id!]!);
   if (kind === 'scene') return sceneSvg(id!);
   return svg('0 0 100 100', thingArt[key]!);
