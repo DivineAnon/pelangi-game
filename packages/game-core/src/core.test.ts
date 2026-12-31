@@ -68,7 +68,7 @@ describe('events from outside', () => {
   });
   it('rejects bad ones', () => {
     const bad: unknown[] = [null, 'x', {}, { ...start(), id: '1' }, { ...start(), type: 'free-coins' }, { ...find(0), spot: -1 }, ev({ type: 'settings', changes: { dailyMinutes: 1e9 } }),
-      ev({ type: 'time-played', day: '2026-13-99', seconds: 5 }), ev({ type: 'game-finished', session: { game: 'count', startedAt: 0, seconds: 1, score: 5, rounds: 3 } })];
+      ...['2026-13-99', '2026-02-30', '0000-01-01'].map((day) => ev({ type: 'time-played', day, seconds: 5 })), ev({ type: 'game-finished', session: { game: 'count', startedAt: 0, seconds: 1, score: 5, rounds: 3 } })];
     for (const e of bad) expect(parseEvent(e), JSON.stringify(e)).toBeNull();
   });
 });

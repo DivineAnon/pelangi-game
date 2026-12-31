@@ -1,7 +1,7 @@
 # API
 
 Alamat dasar `/api/v1`. Sukses: `{ "data": ... }`. Gagal: `{ "error": { "code", "message", "details"? } }`; `code` tetap dan dipakai aplikasi.
-Isian yang tidak dikenal ditolak (400). Batas: 300 permintaan per menit per alamat IP, 10 untuk login, daftar, ganti kata sandi, dan hapus akun.
+Isian yang tidak dikenal ditolak (400). Batas: 300 permintaan per menit per alamat IP, 10 untuk login, daftar, ganti kata sandi, dan hapus akun. Per anak dalam 24 jam: 20.000 kejadian dan 200 sesi yang belum selesai; lebih dari itu dijawab 429, dan perangkat mengirim sisanya nanti.
 
 ## Token
 

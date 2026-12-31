@@ -3,13 +3,16 @@ import { allQuests, catalog, earnedBadges, isUnlocked, worldDone, worlds } from 
 import { applyEvent, newProfile, STARS_PER_GAME, type AgeGroup, type GameEvent, type Lang, type Profile, type Settings } from '@pelangi/game-core';
 import { ContentService } from './content.service.ts';
 import { AgeGroup as DbAge } from './generated/enums.ts';
-import { notFound } from './http.ts';
+import { ApiError, notFound, tooMany } from './http.ts';
 import { PrismaService, type Tx } from './prisma.service.ts';
 
 const ages = { '3-4': DbAge.AGE_3_4, '4-5': DbAge.AGE_4_5, '5-6': DbAge.AGE_5_6 } as const;
 export const toDbAge = (a: AgeGroup) => ages[a];
 export const fromDbAge = (a: DbAge) => (Object.keys(ages) as AgeGroup[]).find((k) => ages[k] === a)!;
 
+const MAX_CHILDREN = 10;
+export const DAY = 86_400_000;
+const MAX_EVENTS = 20_000; // per child in a day, far above real play; the device keeps the rest and sends it later
 const RECENT = 200; // the same number of sessions the device keeps
 const toDay = (day: string) => new Date(`${day}T00:00:00Z`);
 
@@ -64,6 +67,7 @@ export class ProgressService {
         .filter((e) => !seen.has(e.id) && seen.add(e.id))
         .map((e) => ({ ...e, at: Math.min(e.at, now) })); // a clock set to the future must not win forever
       if (!events.length) return before;
+      if (await tx.syncEvent.count({ where: { childId, createdAt: { gte: new Date(now - DAY) } } }) + events.length > MAX_EVENTS) throw tooMany();
 
       let after = before;
       const played: { event: Extract<GameEvent, { type: 'game-finished' }>; questId: string | null; worldId: string | null }[] = [];
@@ -144,12 +148,17 @@ export class ProgressService {
   }
 
   async create(parentId: string, c: { id?: string; nickname?: string | null; ageGroup: AgeGroup; avatarId: string; lang: Lang }) {
-    return this.prisma.db.child.create({
-      data: {
-        id: c.id, parentId, nickname: c.nickname || null, ageGroup: toDbAge(c.ageGroup), avatarId: this.content.avatars.id.get(c.avatarId)!,
-        settings: { create: { lang: c.lang } }, controls: { create: {} },
-        progress: { create: worlds.map((w, i) => ({ worldId: this.content.worlds.id.get(w.id)!, unlocked: i === 0 })) },
-      },
+    return this.prisma.db.$transaction(async (tx) => {
+      // The lock makes simultaneous requests wait, so together they cannot pass the limit.
+      await tx.$queryRaw`SELECT id FROM parents WHERE id = ${parentId}::uuid FOR UPDATE`;
+      if (await tx.child.count({ where: { parentId } }) >= MAX_CHILDREN) throw new ApiError(409, 'too_many_children', `At most ${MAX_CHILDREN} children`);
+      return tx.child.create({
+        data: {
+          id: c.id, parentId, nickname: c.nickname || null, ageGroup: toDbAge(c.ageGroup), avatarId: this.content.avatars.id.get(c.avatarId)!,
+          settings: { create: { lang: c.lang } }, controls: { create: {} },
+          progress: { create: worlds.map((w, i) => ({ worldId: this.content.worlds.id.get(w.id)!, unlocked: i === 0 })) },
+        },
+      });
     });
   }
 

@@ -34,7 +34,9 @@ export class AppModule {}
 
 export async function createApp() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: ['error', 'warn'], abortOnError: false });
-  app.set('trust proxy', Number(process.env.TRUST_PROXY ?? 0));
+  // Request limits need the visitor's own address. Only a proxy on this machine (the tunnel) is believed unless configured otherwise.
+  const proxy = process.env.TRUST_PROXY || 'loopback';
+  app.set('trust proxy', /^\d+$/.test(proxy) ? Number(proxy) : proxy);
   app.use(helmet());
   app.useBodyParser('json', { limit: '1mb' });
   app.enableCors({ origin: [...APP_ORIGINS, ...(process.env.WEB_ORIGINS ?? '').split(',').filter(Boolean)], methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], allowedHeaders: ['authorization', 'content-type'], maxAge: 86_400 });

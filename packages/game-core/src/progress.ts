@@ -88,6 +88,13 @@ const settingRules: Record<keyof Settings, (v: unknown) => boolean> = {
   dailyMinutes: (v) => v === null || isInt(v, 5, 600),
 };
 
+/** Date.parse alone lets 30 February through, and the database has no year 0. */
+const isDay = (v: unknown): v is string => {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || v < '0001') return false;
+  const day = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(v);
+};
+
 /** Events reach the server from devices, so every field is checked and unknown fields are dropped. */
 export function parseEvent(raw: unknown): GameEvent | null {
   if (!isObject(raw) || typeof raw.id !== 'string' || !UUID.test(raw.id) || !isInt(raw.at, 0, 8.64e15)) return null;
@@ -113,8 +120,7 @@ export function parseEvent(raw: unknown): GameEvent | null {
       return { ...base, type: raw.type, changes };
     }
     case 'time-played':
-      return typeof raw.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.day) && !Number.isNaN(Date.parse(raw.day)) && isInt(raw.seconds, 1, 3600)
-        ? { ...base, type: raw.type, day: raw.day, seconds: raw.seconds } : null;
+      return isDay(raw.day) && isInt(raw.seconds, 1, 3600) ? { ...base, type: raw.type, day: raw.day, seconds: raw.seconds } : null;
     default: return null;
   }
 }

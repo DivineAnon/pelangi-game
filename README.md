@@ -35,7 +35,7 @@ npm run tunnel       # https://pelangi.andrianus.web.id, selama perintah ini ber
 ```
 
 Butuh API yang menyala (`npm run dev:api`) dan `cloudflared tunnel login` satu kali. Perintah ini membangun ulang game, jadi jalankan lagi
-setelah ada perubahan. Data tersimpan di database komputer ini, dan semua pengunjung berbagi batas 10 percobaan login per menit.
+setelah ada perubahan. Data tersimpan di database komputer ini, dan setiap pengunjung (alamat IP) punya batas sendiri: 10 percobaan login per menit.
 
 ## Merilis
 

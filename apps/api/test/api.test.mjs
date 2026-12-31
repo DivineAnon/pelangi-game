@@ -23,8 +23,8 @@ before(async () => {
 });
 after(() => app?.close());
 
-const call = async (method, path, { token, body } = {}) => {
-  const res = await fetch(base + path, { method, headers: { ...(body && { 'content-type': 'application/json' }), ...(token && { authorization: `Bearer ${token}` }) }, body: body && JSON.stringify(body) });
+const call = async (method, path, { token, body, from } = {}) => {
+  const res = await fetch(base + path, { method, headers: { ...(from && { 'x-forwarded-for': from }), ...(body && { 'content-type': 'application/json' }), ...(token && { authorization: `Bearer ${token}` }) }, body: body && JSON.stringify(body) });
   const json = await res.json();
   return { status: res.status, ...json };
 };
@@ -187,6 +187,47 @@ test('deleting a child or the account leaves nothing behind', async () => {
   assert.equal((await call('DELETE', '/parent/me', { token: p.token, body: { password } })).status, 200);
   assert.equal(await left(b.id), 0); assert.equal(await db.parent.count({ where: { email: p.email } }), 0);
   assert.equal((await call('GET', '/parent/me', { token: p.token })).status, 401);
+});
+
+test('damaged data is refused without holding back real progress', async () => {
+  const p = await signUp(); const c = await addChild(p);
+  const r = await sync(p, c, [...['0000-01-01', '2026-02-30'].map((day) => fact({ type: 'time-played', day, seconds: 5 })), fact({ type: 'game-finished', session: session() })]);
+  assert.deepEqual([r.status, r.data.ignored, r.data.profile.stars], [200, 2, 3]);
+  const bad = 'a\u0000b';
+  assert.equal((await call('PATCH', `/children/${c.id}`, { token: p.token, body: { nickname: bad } })).status, 400);
+  assert.equal((await call('POST', '/children', { token: p.token, body: { nickname: bad, ageGroup: '4-5', avatarId: 'rara', lang: 'id' } })).status, 400);
+  assert.equal((await call('PATCH', '/parent/me', { token: p.token, body: { displayName: bad } })).status, 400);
+});
+
+test('amounts are limited, also for simultaneous requests', async () => {
+  const p = await signUp();
+  const all = await Promise.all(Array.from({ length: 25 }, () => call('POST', '/children', { token: p.token, body: { ageGroup: '4-5', avatarId: 'rara', lang: 'id' } })));
+  assert.equal(all.filter((r) => r.status === 201).length, 10);
+  assert.ok(all.every((r) => r.status === 201 || r.error.code === 'too_many_children'));
+  const c = all.find((r) => r.status === 201).data;
+  const old = (days) => new Date(Date.now() - days * 86_400_000);
+  const rows = (n, createdAt) => Array.from({ length: n }, () => ({ childId: c.id, eventId: uuid(), type: 'x', happenedAt: createdAt, createdAt }));
+  await db.syncEvent.createMany({ data: rows(5000, old(2)) }); // yesterday's play does not count
+  for (let i = 0; i < 4; i++) await db.syncEvent.createMany({ data: rows(i < 3 ? 5000 : 4999, new Date()) });
+  const finish = () => fact({ type: 'game-finished', session: session() });
+  const [last, more] = [finish(), finish()];
+  assert.equal((await sync(p, c, [last])).data.profile.stars, 3);
+  assert.equal((await sync(p, c, [more])).error.code, 'too_many_requests');
+  assert.equal((await sync(p, c, [last])).data.profile.stars, 3); // sending again is still fine
+  await db.syncEvent.updateMany({ where: { childId: c.id }, data: { createdAt: old(2) } });
+  assert.equal((await sync(p, c, [more])).data.profile.stars, 6); // refused facts arrive later
+  const { miniGameId } = await db.gameSession.findFirst({ where: { childId: c.id } });
+  await db.gameSession.createMany({ data: Array.from({ length: 200 }, () => ({ childId: c.id, eventId: uuid(), miniGameId })) });
+  assert.equal((await call('POST', '/game-sessions', { token: p.token, body: { childId: c.id, game: 'puzzle' } })).status, 429);
+});
+
+test('one visitor cannot lock others out of logging in', async () => {
+  const p = await signUp();
+  const login = (from, pass = 'salah') => call('POST', '/parent/login', { from, body: { email: p.email, password: pass } });
+  // The proxy adds the real address last, so a made-up one in front of it gains nothing.
+  let last; for (let i = 0; i < 41; i++) last = await login(`10.9.8.${i}, 203.0.113.9`);
+  assert.equal(last.status, 429);
+  assert.equal((await login('198.51.100.7', password)).status, 200);
 });
 
 test('errors keep one shape and too many logins are refused', async () => {

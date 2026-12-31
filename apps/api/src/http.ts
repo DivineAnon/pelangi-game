@@ -6,6 +6,9 @@ import { map, type Observable } from 'rxjs';
 export class ApiError extends HttpException {
   constructor(status: number, code: string, message: string) { super({ code, message }, status); }
 }
+export const tooMany = () => new ApiError(429, 'too_many_requests', 'Too many requests');
+/** PostgreSQL text cannot hold the NUL character. */
+export const TEXT = /^[^\0]*$/;
 export const notFound = () => new ApiError(404, 'not_found', 'Not found');
 
 /** Every success is { data }. */
