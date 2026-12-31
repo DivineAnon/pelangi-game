@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import type { Lang, Text } from '@pelangi/game-core';
+import type { Lang, Spoken } from '@pelangi/game-core';
 
 /** All sound is synthesised in the browser: nothing to download, works offline. */
 let ctx: AudioContext | null = null;
@@ -172,35 +172,42 @@ function hush() {
 }
 const duck = (on: boolean) => ctx && music.gain.setTargetAtTime(on ? musicVolume * 0.35 : musicVolume, ctx.currentTime, 0.1);
 
-async function speakNative(text: string, lang: string, pitch: number) {
+const codes: Record<Lang, string> = { id: 'id-ID', en: 'en-US' };
+
+async function speakNative(parts: [string, Lang][], pitch: number) {
   const mine = line;
   const voice = await nativeVoice!;
-  if (!(await voice.isLanguageSupported({ lang })).supported || mine !== line) return; // a newer line took over
-  duck(true);
-  await voice.speak({ text, lang, pitch, rate: 0.9 }).finally(() => { if (mine === line) duck(false); });
+  for (const [text, lang] of parts) {
+    if (!(await voice.isLanguageSupported({ lang: codes[lang] })).supported) continue;
+    if (mine !== line) return; // a newer line took over
+    duck(true);
+    await voice.speak({ text, lang: codes[lang], pitch, rate: 0.9 }).finally(() => { if (mine === line) duck(false); });
+  }
 }
 
 /**
  * Development voice: the device's own speech engine. Silent when it has no voice for the language,
  * because Indonesian read by an English voice confuses children. See docs/ARCHITECTURE.md, "Aset sementara".
  */
-export function speak(text: Text | string, lang: Lang, pitch = 1.15) {
+export function speak(text: Spoken | string, lang: Lang, pitch = 1.15) {
   if (!enabled) return;
   hush();
-  const words = typeof text === 'string' ? text : text[lang];
-  const code = lang === 'id' ? 'id-ID' : 'en-US';
-  if (nativeVoice) { speakNative(words, code, pitch).catch(() => duck(false)); return; }
+  const parts: [string, Lang][] = typeof text === 'string' ? [[text, lang]] : [[text[lang], lang], ...(text.english ? [[text.english, 'en'] as [string, Lang]] : [])];
+  if (nativeVoice) { speakNative(parts, pitch).catch(() => duck(false)); return; }
   if (!('speechSynthesis' in window)) return;
   const voices = speechSynthesis.getVoices();
-  // Android reports "id_ID", older engines report Indonesian as "in".
-  const voice = voices.find((v) => v.lang.toLowerCase().startsWith(lang) || (lang === 'id' && v.lang.toLowerCase().startsWith('in_')));
-  if (voices.length && !voice) return;
-  const said = new SpeechSynthesisUtterance(words);
-  said.lang = code;
-  if (voice) said.voice = voice;
-  said.pitch = pitch;
-  said.rate = 0.9;
-  said.onstart = () => duck(true);
-  said.onend = said.onerror = () => duck(false);
-  speechSynthesis.speak(said);
+  for (const [words, code] of parts) {
+    // Android reports "id_ID", older engines report Indonesian as "in".
+    const voice = voices.find((v) => v.lang.toLowerCase().startsWith(code) || (code === 'id' && v.lang.toLowerCase().startsWith('in_')));
+    if (voices.length && !voice) continue;
+    const said = new SpeechSynthesisUtterance(words);
+    said.lang = codes[code];
+    // English often has joke voices at the top of the list, so there the device picks its usual one.
+    if (voice && code === 'id') said.voice = voice;
+    said.pitch = pitch;
+    said.rate = 0.9;
+    said.onstart = () => duck(true);
+    said.onend = said.onerror = () => duck(false);
+    speechSynthesis.speak(said);
+  }
 }

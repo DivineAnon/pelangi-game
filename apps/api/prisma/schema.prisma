@@ -271,6 +271,8 @@ model GameSession {
   questId         String?   @map("quest_id") @db.Uuid
   score           Int       @default(0)
   rounds          Int       @default(0)
+  /// Ids of English words and rules that come back in the next play.
+  missed          String[]  @default([])
   durationSeconds Int       @default(0) @map("duration_seconds")
   completed       Boolean   @default(false)
   startedAt       DateTime  @default(now()) @map("started_at") @db.Timestamptz(3)

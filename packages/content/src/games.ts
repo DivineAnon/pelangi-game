@@ -27,6 +27,7 @@ export const games: GameDef[] = [
   { code: 'brain-teasers', name: { id: 'Asah Otak', en: 'Brain Teasers' }, category: 'thinking', icon: 'key', themes: ['mix'] },
   { code: 'language', name: { id: 'Bahasa', en: 'Language' }, category: 'language', icon: 'pencil', themes: ['mix'] },
   { code: 'math', name: { id: 'Matematika', en: 'Math' }, category: 'mathematics', icon: 'clock', themes: ['mix'] },
+  { code: 'english', name: { id: 'Belajar Inggris', en: 'Learn English' }, category: 'language', icon: 'balloon', themes: ['mix'] },
 ];
 
 export const categoryOf: Record<string, Category> = Object.fromEntries(games.map((g) => [g.code, g.category]));

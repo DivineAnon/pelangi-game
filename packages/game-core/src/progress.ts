@@ -76,6 +76,7 @@ export function applyEvent(p: Profile, e: GameEvent, catalog: Catalog): Profile 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isInt = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 const isName = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9-]{1,50}$/.test(v);
+export const MAX_MISSED = 20;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const settingRules: Record<keyof Settings, (v: unknown) => boolean> = {
@@ -105,8 +106,9 @@ export function parseEvent(raw: unknown): GameEvent | null {
     case 'game-finished': {
       const s = raw.session;
       if (!isObject(s) || !isName(s.game) || !isInt(s.startedAt, 0, 8.64e15) || !isInt(s.seconds, 0, 86_400)
-        || !isInt(s.rounds, 1, 20) || !isInt(s.score, 0, s.rounds) || (raw.quest !== undefined && !isName(raw.quest))) return null;
-      return { ...base, type: raw.type, quest: raw.quest, session: { game: s.game, startedAt: s.startedAt, seconds: s.seconds, score: s.score, rounds: s.rounds } };
+        || !isInt(s.rounds, 1, 20) || !isInt(s.score, 0, s.rounds)
+        || (s.missed !== undefined && !(Array.isArray(s.missed) && s.missed.length <= MAX_MISSED && s.missed.every(isName))) || (raw.quest !== undefined && !isName(raw.quest))) return null;
+      return { ...base, type: raw.type, quest: raw.quest, session: { game: s.game, startedAt: s.startedAt, seconds: s.seconds, score: s.score, rounds: s.rounds, ...(s.missed ? { missed: s.missed as string[] } : {}) } };
     }
     case 'accessory-bought': return isName(raw.accessory) ? { ...base, type: raw.type, accessory: raw.accessory } : null;
     case 'settings': {

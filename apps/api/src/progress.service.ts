@@ -48,7 +48,7 @@ export class ProgressService {
       quests: Object.fromEntries(c.quests.map((q) => [content.quests.code.get(q.questId)!, { status: q.status, found: q.found }])),
       levels: Object.fromEntries(c.levels.map((l) => [content.games.code.get(l.miniGameId)!, l.level])),
       sessions: c.sessions.reverse().map((s) => ({
-        id: s.eventId, game: content.games.code.get(s.miniGameId)!, startedAt: s.startedAt.getTime(), seconds: s.durationSeconds, score: s.score, rounds: s.rounds,
+        id: s.eventId, game: content.games.code.get(s.miniGameId)!, startedAt: s.startedAt.getTime(), seconds: s.durationSeconds, score: s.score, rounds: s.rounds, ...(s.missed.length ? { missed: s.missed } : {}),
       })),
       playDays: Object.fromEntries(c.playDays.map((d) => [d.day.toISOString().slice(0, 10), d.seconds])),
     };
@@ -106,7 +106,7 @@ export class ProgressService {
     }
     for (const { event: { id: eventId, session: s, at }, questId } of played) {
       const data = {
-        miniGameId: content.games.id.get(s.game)!, questId, score: s.score, rounds: s.rounds, durationSeconds: s.seconds,
+        miniGameId: content.games.id.get(s.game)!, questId, score: s.score, rounds: s.rounds, missed: s.missed ?? [], durationSeconds: s.seconds,
         completed: true, startedAt: new Date(s.startedAt), completedAt: new Date(at),
       };
       await tx.gameSession.upsert({ where: { childId_eventId: { childId, eventId } }, create: { childId, eventId, ...data }, update: data });

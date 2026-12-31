@@ -1,5 +1,5 @@
-import { quizContent } from '@pelangi/content';
-import { makeQuestions, type Face, type Question, type QuizKind } from '@pelangi/game-core';
+import { englishContent, quizContent } from '@pelangi/content';
+import { makeEnglish, makeQuestions, stillMissed, type Face, type Question, type QuizKind } from '@pelangi/game-core';
 import type Phaser from 'phaser';
 import { artSvg } from '../art';
 import { ChoiceScene } from './ChoiceScene';
@@ -33,7 +33,7 @@ class QuizScene extends ChoiceScene {
   private tries = 0;
   private area!: Box;
 
-  constructor(ctx: MiniGameContext, private list: Question[]) {
+  constructor(ctx: MiniGameContext, private list: Question[], private onRound?: (round: number, missed: boolean) => void) {
     super(ctx, list.length);
     for (const q of list) {
       const faces = [...q.show, ...q.options];
@@ -50,7 +50,7 @@ class QuizScene extends ChoiceScene {
 
   private card(face: Face): Card {
     const card = this.keep(isText(face) ? this.text(face.slice(1), face === '=?' ? '#B58AE8' : INK) : this.add.image(0, 0, this.texture(this.question, face)));
-    if (face === 'ear') card.setInteractive({ useHandCursor: true }).on('pointerdown', () => { if (!this.busy) this.ctx.say(this.question.ask); });
+    if (face === 'ear' || this.question.ask.english) card.setInteractive({ useHandCursor: true }).on('pointerdown', () => { if (!this.busy) this.ctx.say(this.question.ask); });
     return card;
   }
 
@@ -68,7 +68,8 @@ class QuizScene extends ChoiceScene {
     this.area = box;
     const { x, y, w, h } = box;
     const n = this.cards.length;
-    const { spots, size } = this.grid(n, { x: x + w * 0.03, y: y + h * 0.04, w: w * 0.94, h: h * 0.92 }, this.question.cols ?? n);
+    const cols = this.question.cols ?? (n === 2 && h > w ? 1 : n); // a picture and its word stand under each other on a tall screen
+    const { spots, size } = this.grid(n, { x: x + w * 0.03, y: y + h * 0.04, w: w * 0.94, h: h * 0.92 }, cols);
     this.cards.forEach((card, i) => {
       card.setPosition(spots[i]!.x, spots[i]!.y);
       if ('setFontSize' in card && this.question.cols === 1) this.fit(card, Math.min(size * 0.5, this.unit * 0.09), w * 0.9);
@@ -91,7 +92,8 @@ class QuizScene extends ChoiceScene {
       this.cards[empty] = this.card(this.question.options[this.question.answer]!);
       this.placeQuestion(this.area);
     }
-    super.solved(text);
+    if (!this.busy) this.onRound?.(this.round, this.missed);
+    super.solved(text, Math.max(1700, 1000 + (text?.english?.length ?? 0) * 75)); // time to hear the whole sentence
   }
 
   /** A hint first; after the second miss the answer waves as well. */
@@ -104,3 +106,15 @@ const quiz = (kind: QuizKind) => run((ctx) => new QuizScene(ctx, makeQuestions(k
 export const brainTeasers = quiz('logic');
 export const language = quiz('language');
 export const math = quiz('math');
+
+/** Learn three things, then answer questions about them. Only the questions count for the level. */
+export const english = run((ctx) => {
+  const list = makeEnglish(ctx.age, ctx.level, ctx.lang, englishContent, ctx.review);
+  const missed: string[] = [];
+  const cards = list.filter((q) => q.learn).length;
+  const onDone: MiniGameContext['onDone'] = ({ score, rounds }) => {
+    const again = stillMissed(ctx.review, list.map((q) => q.item), missed);
+    ctx.onDone({ score: score - cards, rounds: rounds - cards, ...(again.length ? { missed: again } : {}) });
+  };
+  return new QuizScene({ ...ctx, onDone }, list, (round, wrong) => { if (wrong) missed.push(list[round]!.item); });
+});

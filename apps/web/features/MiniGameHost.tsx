@@ -15,7 +15,7 @@ export function MiniGameHost({ game, host, profile, first, onDone, onExit }: {
   useBusy();
   const stage = useRef<HTMLDivElement>(null);
   const [caption, setCaption] = useState<Text>(ui.loading);
-  const latest = useRef({ onDone, onExit, host, level: profile.levels[code] ?? 1 });
+  const latest = useRef({ onDone, onExit, host, level: profile.levels[code] ?? 1, review: profile.sessions.filter((s) => s.game === code).at(-1)?.missed ?? [] });
   useEffect(() => { latest.current.onDone = onDone; latest.current.onExit = onExit; });
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export function MiniGameHost({ game, host, profile, first, onDone, onExit }: {
         const start = await miniGames[code]!();
         if (gone) return;
         const stop = await start(stage.current!, {
-          age: ageGroup, level: latest.current.level, lang, first, theme, host: latest.current.host,
+          age: ageGroup, level: latest.current.level, review: latest.current.review, lang, first, theme, host: latest.current.host,
           say: (text) => { if (!gone) { setCaption(text); speak(text, lang); } },
           onDone: (r) => { if (!gone) latest.current.onDone({ game: code, startedAt, seconds: Math.round((Date.now() - startedAt) / 1000), ...r }); },
         });

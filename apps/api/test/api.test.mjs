@@ -42,7 +42,7 @@ const sync = (p, child, events, token = p.deviceToken) => call('POST', `/childre
 
 test('content is public and complete', async () => {
   const [worlds, quests, games, avatars] = await Promise.all(['/worlds', '/quests', '/mini-games', '/avatars'].map((p) => call('GET', p)));
-  assert.equal(worlds.data.length, 6); assert.equal(quests.data.length, 30); assert.equal(games.data.length, 13); assert.ok(avatars.data.length >= 5);
+  assert.equal(worlds.data.length, 6); assert.equal(quests.data.length, 30); assert.equal(games.data.length, 14); assert.ok(avatars.data.length >= 5);
   assert.deepEqual((await call('GET', `/worlds/${worlds.data[0].code}`)).data.levels.map((l) => l.quests.length), [2, 3]);
   assert.equal((await call('GET', '/worlds/nowhere')).status, 404);
   assert.equal(await db.contentAsset.count() > 60, true);
@@ -230,6 +230,17 @@ test('amounts are limited, also for simultaneous requests', async () => {
   const { miniGameId } = await db.gameSession.findFirst({ where: { childId: c.id } });
   await db.gameSession.createMany({ data: Array.from({ length: 200 }, () => ({ childId: c.id, eventId: uuid(), miniGameId })) });
   assert.equal((await call('POST', '/game-sessions', { token: p.token, body: { childId: c.id, game: 'puzzle' } })).status, 429);
+});
+
+test('missed English words are kept and damaged lists refused', async () => {
+  const p = await signUp(); const c = await addChild(p);
+  const play = (missed) => fact({ type: 'game-finished', session: { ...session('english'), missed } });
+  const r = await sync(p, c, [play(['octopus', 'present-simple'])]);
+  assert.deepEqual(r.data.profile.sessions.at(-1).missed, ['octopus', 'present-simple']);
+  assert.equal('missed' in (await sync(p, c, [play()])).data.profile.sessions.at(-1), false);
+  const before = await db.gameSession.count({ where: { childId: c.id } });
+  for (const bad of ['octopus', [1], ['Not A Word!'], Array(21).fill('cat')]) await sync(p, c, [play(bad)]);
+  assert.equal(await db.gameSession.count({ where: { childId: c.id } }), before);
 });
 
 test('one visitor cannot lock others out of logging in', async () => {
