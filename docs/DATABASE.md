@@ -9,7 +9,7 @@ Semua tabel punya kunci UUID, `created_at`, dan `updated_at`. Menghapus orang tu
 | `children` | Profil: nama panggilan (boleh kosong), kelompok umur, avatar, total bintang dan koin. Tanpa tanggal lahir |
 | `child_settings` | Bahasa, suara, musik, aksesori yang dipakai, waktu perubahan per isian |
 | `parent_controls` | Batas menit per hari |
-| `game_sessions` | Permainan yang dimainkan; unik per anak dan ID kejadian; `missed` berisi kata Inggris yang perlu diulang |
+| `game_sessions` | Permainan yang dimainkan; unik per anak dan ID kejadian; `missed` berisi kata Inggris yang perlu diulang atau jenis soal Asah Otak yang masih sulit |
 | `quest_progress` | Status misi dan benda yang sudah ditemukan |
 | `child_progress` | Per dunia: bintang, misi selesai, terbuka atau belum |
 | `child_rewards`, `child_achievements` | Stiker, hewan, aksesori, lencana milik anak |

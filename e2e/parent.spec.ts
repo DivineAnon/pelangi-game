@@ -11,6 +11,7 @@ test('a wrong answer keeps the parent area closed, and guests get a report', asy
   const save = playedWorlds(2);
   save.children[0]!.profile.playDays[dayKey()] = 24 * 60;
   save.children[0]!.profile.sessions.forEach((s) => { s.startedAt = Date.now(); });
+  for (const id of ['a', 'b', 'c']) save.children[0]!.profile.sessions.push({ id, game: 'brain-teasers', startedAt: Date.now(), seconds: 60, score: 5, rounds: 6, missed: ['memory'] });
   await store(page, save);
   await page.getByRole('button', { name: 'Orang tua' }).click();
   await shot(page, 'gate');
@@ -21,7 +22,11 @@ test('a wrong answer keeps the parent area closed, and guests get a report', asy
   await passGate(page);
   await expect(page.getByRole('heading', { name: 'Hari ini' })).toBeVisible();
   await expect(page.locator('dl')).toContainText('24');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Ingatan' })).toContainText('Perlu latihan');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Logika' })).toContainText('Kuat');
   await shot(page, 'report');
+  await page.getByRole('heading', { name: 'Kekuatan di Asah Otak' }).scrollIntoViewIfNeeded();
+  await shot(page, 'report-thinking');
   await tab(page, 'Profil anak');
   await page.getByLabel('Nama panggilan').fill('Bintang');
   await tab(page, 'Simpan');

@@ -19,7 +19,7 @@ export interface EnglishContent {
   topics: Record<OlderAge, EnglishTopic[]>;
 }
 /** A card to learn from, or a question about something on one of those cards. */
-export interface EnglishQuestion extends Question { item: string; learn?: boolean }
+export interface EnglishQuestion extends Question { item: string }
 
 const LEARN = 3;
 const QUESTIONS = 5;
@@ -103,7 +103,8 @@ export function makeEnglish(age: AgeGroup, level: number, lang: Lang, c: English
     now = groups.flatMap(([name, g]) => g.slice(0, name === 'numbers' ? g.length : WORDS[age][l - 1]).map((w) => w.id));
   }
   const back = shuffle(review.filter((id) => all.some((x) => x.id === id)), rand).slice(0, REVIEW);
-  const ids = [...back, ...shuffle(now.filter((id) => !back.includes(id)), rand)].slice(0, LEARN);
+  const rest = shuffle(now.filter((id) => !back.includes(id)), rand);
+  const ids = [...back, ...rest.filter((id) => !review.includes(id)), ...rest.filter((id) => review.includes(id))].slice(0, LEARN);
   const items = ids.map((id) => all.find((x) => x.id === id)!);
   // Two rounds through the cards in the same order never ask about one item twice in a row.
   return [...items.map((x) => x.learn()), ...Array.from({ length: QUESTIONS }, (_, i) => items[i % LEARN]!.ask(Math.floor(i / LEARN)))];

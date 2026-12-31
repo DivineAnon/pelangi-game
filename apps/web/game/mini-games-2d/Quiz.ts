@@ -68,7 +68,9 @@ class QuizScene extends ChoiceScene {
     this.area = box;
     const { x, y, w, h } = box;
     const n = this.cards.length;
-    const cols = this.question.cols ?? (n === 2 && h > w ? 1 : n); // a picture and its word stand under each other on a tall screen
+    // On a tall screen a picture and its word stand under each other, and pictures to remember take two rows.
+    const tall = h > w && (n === 2 || this.question.item === 'memory');
+    const cols = this.question.cols ?? (tall ? Math.ceil(n / 2) : n);
     const { spots, size } = this.grid(n, { x: x + w * 0.03, y: y + h * 0.04, w: w * 0.94, h: h * 0.92 }, cols);
     this.cards.forEach((card, i) => {
       card.setPosition(spots[i]!.x, spots[i]!.y);
@@ -103,18 +105,25 @@ class QuizScene extends ChoiceScene {
   }
 }
 const quiz = (kind: QuizKind) => run((ctx) => new QuizScene(ctx, makeQuestions(kind, ctx.age, ctx.level, ctx.lang, quizContent)));
-export const brainTeasers = quiz('logic');
 export const language = quiz('language');
 export const math = quiz('math');
 
-/** Learn three things, then answer questions about them. Only the questions count for the level. */
-export const english = run((ctx) => {
-  const list = makeEnglish(ctx.age, ctx.level, ctx.lang, englishContent, ctx.review);
+/** Some rounds are cards to look at: only the questions count for the level. `keep` turns the items that went wrong into what is stored. */
+function withCards(ctx: MiniGameContext, list: Question[], keep: (missed: string[]) => string[]) {
   const missed: string[] = [];
   const cards = list.filter((q) => q.learn).length;
   const onDone: MiniGameContext['onDone'] = ({ score, rounds }) => {
-    const again = stillMissed(ctx.review, list.map((q) => q.item), missed);
-    ctx.onDone({ score: score - cards, rounds: rounds - cards, ...(again.length ? { missed: again } : {}) });
+    const stored = keep(missed);
+    ctx.onDone({ score: score - cards, rounds: rounds - cards, ...(stored.length ? { missed: stored } : {}) });
   };
-  return new QuizScene({ ...ctx, onDone }, list, (round, wrong) => { if (wrong) missed.push(list[round]!.item); });
+  return new QuizScene({ ...ctx, onDone }, list, (round, wrong) => { if (wrong) missed.push(list[round]!.item!); });
+}
+
+/** Learn three things, then answer questions about them. */
+export const english = run((ctx) => {
+  const list = makeEnglish(ctx.age, ctx.level, ctx.lang, englishContent, ctx.review);
+  return withCards(ctx, list, (missed) => stillMissed(ctx.review, list.map((q) => q.item), missed));
 });
+
+/** One question of each kind. The child sees stars and praise; the kinds that were hard only reach the parent report. */
+export const brainTeasers = run((ctx) => withCards(ctx, makeQuestions('logic', ctx.age, ctx.level, ctx.lang, quizContent), (missed) => missed));

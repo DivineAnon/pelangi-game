@@ -75,7 +75,7 @@ export function olderMakers(kind: QuizKind, age: OlderAge, l: number, lang: Lang
 
   /** Who is first or last, from statements that never say it directly. */
   const order = () => {
-    const n = age === '10-12' ? 3 : Math.min(5, 3 + l);
+    const n = age === '13-15' ? Math.min(5, 3 + l) : 3;
     const who = some(NAMES, n);
     const [id, en, top, bottom] = one([
       ['lebih tinggi dari', 'is taller than', t('paling tinggi', 'tallest'), t('paling pendek', 'shortest')],
@@ -130,5 +130,5 @@ export function olderMakers(kind: QuizKind, age: OlderAge, l: number, lang: Lang
   };
   if (kind === 'math') return math[age];
   if (kind === 'language') return [word];
-  return age === '7-9' ? [series, matrix, analogy] : [series, matrix, analogy, order];
+  return [matrix, series, analogy, order]; // makeQuestions counts on this order
 }

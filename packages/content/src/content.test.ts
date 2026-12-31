@@ -1,4 +1,4 @@
-import { AGES, applyEvent, BODY_RADIUS, isOlder, makeEnglish, makeQuestions, newProfile, stillMissed, type GameEvent, type Lang, type QuizKind } from '@pelangi/game-core';
+import { AGES, SKILLS, applyEvent, BODY_RADIUS, isOlder, makeEnglish, makeQuestions, newProfile, stillMissed, type AgeGroup, type GameEvent, type Lang, type Question, type QuizKind } from '@pelangi/game-core';
 import { describe, expect, it } from 'vitest';
 import { allQuests, animalById, animalClues, animals, avatars, badges, cardSets, catalog, earnedBadges, englishContent, games, habitatClues, isUnlocked, puzzlePictures, quizContent, things, worldObstacles, worlds } from './index.ts';
 
@@ -59,7 +59,27 @@ it('opens every world and earns every badge by playing all quests', () => {
 
 const kinds: QuizKind[] = ['logic', 'language', 'math'];
 const plays = kinds.flatMap((kind) => AGES.flatMap((age) => [1, 2, 3].flatMap((level) => (['id', 'en'] as Lang[]).map((lang) => ({ kind, age, level, lang })))));
-const drawn = (face: string) => face.startsWith('=') || /^(ear|(\d+\*)?shape:.+|habitat:(farm|forest|sea|ice))$/.test(face) || known(face.replace(/^\d+\*/, ''));
+const drawn = (face: string) => face.startsWith('=') || /^(ear|(\d+\*)?shape:.+|habitat:(farm|forest|sea|ice)|grid:[01]{9})$/.test(face) || known(face.replace(/^\d+\*/, ''));
+
+/** The card comes right before its question and holds exactly one of the answers in the asked place. */
+function checkMemory(card: Question, q: Question) {
+  const right = q.options[q.answer]!;
+  expect(card.learn).toBe(true);
+  if (card.show.length === 1) expect(right.slice(1)).toBe([...card.show[0]!.slice(1)].reverse().join(''));
+  else if (q.show.length) expect(card.show[q.show.indexOf('=?')]).toBe(right);
+  if (q.options.some((o) => !card.show.includes(o)) && card.show.length > 1) expect(q.options.filter((o) => card.show.includes(o))).toEqual([right]);
+}
+/** Turns and flips the figure again, written differently from the question maker. */
+function checkSpace(age: AgeGroup, q: Question) {
+  const rows = (face: string) => face.slice(5).match(/.../g)!.map((r) => [...r]);
+  const text = (r: string[][]) => `grid:${r.flat().join('')}`;
+  const turn = (r: string[][]) => r[0]!.map((_, c) => r.map((row) => row[c]!).reverse());
+  const flip = (r: string[][]) => r.map((row) => [...row].reverse());
+  const start = rows(q.show[0]!);
+  const turns = [turn(start), turn(turn(start)), turn(turn(turn(start)))].map(text);
+  const good = ({ '4-5': [text(start)], '5-6': [text(start.map((r) => r.map((b) => (b === '1' ? '0' : '1'))))], '7-9': [turns[0]!], '10-12': turns, '13-15': [text(flip(turn(start)))], '3-4': [] } satisfies Record<AgeGroup, string[]>)[age] as string[];
+  expect(q.options.filter((o) => good.includes(o))).toEqual([q.options[q.answer]]);
+}
 
 /** Works every written sum out again, independent of the question maker. */
 function checkOlder(show: string[], right: string, options: string[]) {
@@ -88,16 +108,18 @@ it('every animal and place has clues for older children', () => {
 
 it.each(plays)('$kind questions for $age level $level in $lang have one right answer', ({ kind, age, level, lang }) => {
   for (let i = 0; i < 100; i++) {
-    const list = makeQuestions(kind, age, level, lang, quizContent);
-    expect(list).toHaveLength(5);
-    expect(new Set(list.map((q) => JSON.stringify([q.show, q.options[q.answer]]))).size).toBe(5); // no question twice
+    const all = makeQuestions(kind, age, level, lang, quizContent);
+    const list = all.filter((q) => !q.learn);
+    if (kind === 'logic') expect(list.map((q) => q.item).sort()).toEqual([...SKILLS].sort()); else expect(list).toHaveLength(5);
+    expect(new Set(list.map((q) => JSON.stringify([q.item, q.show, q.options[q.answer]]))).size).toBe(list.length); // no question twice
+    for (const q of list) if (q.item === 'memory') checkMemory(all[all.indexOf(q) - 1]!, q); else if (q.item === 'space' && age !== '3-4') checkSpace(age, q);
     for (const { ask, show, options, answer } of list) {
       const right = options[answer]!;
       for (const face of [...show, ...options]) expect(drawn(face), face).toBe(true);
       expect(options.filter((o) => o === right), JSON.stringify(options)).toHaveLength(1);
       expect(ask.id + ask.en).not.toContain('undefined');
       const n = (face: string) => Number(face.replace('=', '').split('*')[0]);
-      if (isOlder(age)) { checkOlder(show, right, options); continue; }
+      if (isOlder(age)) { if (show[0]?.startsWith('grid:') || /ingat|belakang|urutan nomor/.test(ask.id)) continue; checkOlder(show, right, options); continue; }
       if (/^\d+\*/.test(right) && !show.length) {
         const counts = options.map(n);
         expect(n(right)).toBe(ask.id.includes('banyak') ? Math.max(...counts) : Math.min(...counts));
@@ -148,7 +170,7 @@ describe('English', () => {
   });
 
   it('brings missed items back at any level, but never fills a play with them', () => {
-    for (let i = 0; i < 50; i++) {
+    for (let i = 0; i < 500; i++) {
       const items = makeEnglish('3-4', 1, 'id', englishContent, ['octopus', 'umbrella', 'five', 'gone-word']).slice(0, 3).map((q) => q.item);
       expect(items.filter((x) => ['octopus', 'umbrella', 'five'].includes(x))).toHaveLength(2);
     }
