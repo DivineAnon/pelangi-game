@@ -82,7 +82,7 @@ describe('difficulty', () => {
     expect(adaptLevel(2, { score: 2, rounds: 3 })).toBe(2);
   });
   it('always offers the answer, inside the age range', () => {
-    const top: Record<AgeGroup, number> = { '3-4': 5, '4-5': 10, '5-6': 20 };
+    const top = { '3-4': 5, '4-5': 10, '5-6': 20 };
     for (const age of ['3-4', '4-5', '5-6'] as const) for (const level of [1, 2, 3]) for (let i = 0; i < 300; i++) {
       const rounds = makeCountRounds(age, level, 3, 3);
       expect(rounds[0]!.target).toBe(3);

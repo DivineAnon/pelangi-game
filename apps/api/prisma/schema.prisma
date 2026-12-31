@@ -15,6 +15,9 @@ enum AgeGroup {
   AGE_3_4 @map("3-4")
   AGE_4_5 @map("4-5")
   AGE_5_6 @map("5-6")
+  AGE_7_9 @map("7-9")
+  AGE_10_12 @map("10-12")
+  AGE_13_15 @map("13-15")
 
   @@map("age_group")
 }
@@ -170,7 +173,7 @@ model MiniGame {
   title         Json
   category      String           @map("game_type") @db.VarChar(50)
   minAge        Int              @default(3) @map("min_age") @db.SmallInt
-  maxAge        Int              @default(6) @map("max_age") @db.SmallInt
+  maxAge        Int              @default(15) @map("max_age") @db.SmallInt
   configuration Json
   isActive      Boolean          @default(true) @map("is_active")
   createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)

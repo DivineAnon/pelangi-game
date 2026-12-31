@@ -1,6 +1,6 @@
 {
   "id": "/", "name": "Petualangan Pelangi", "short_name": "Pelangi", "lang": "id", "dir": "ltr",
-  "description": "Game petualangan gratis untuk anak 3–6 tahun, tanpa iklan.",
+  "description": "Game petualangan gratis untuk anak 3–15 tahun, tanpa iklan.",
   "start_url": "/", "scope": "/", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "any",
   "background_color": "#8fd0ff", "theme_color": "#8fd0ff", "categories": ["kids", "education", "games"],
   "icons": [

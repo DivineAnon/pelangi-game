@@ -199,6 +199,17 @@ test('damaged data is refused without holding back real progress', async () => {
   assert.equal((await call('PATCH', '/parent/me', { token: p.token, body: { displayName: bad } })).status, 400);
 });
 
+test('children up to 15 keep their age group', async () => {
+  const p = await signUp();
+  for (const ageGroup of ['7-9', '10-12', '13-15']) {
+    const c = (await call('POST', '/children', { token: p.token, body: { ageGroup, avatarId: 'rara', lang: 'id' } })).data;
+    assert.equal(c.profile.ageGroup, ageGroup);
+    const r = await sync(p, c, [fact({ type: 'settings', changes: { ageGroup: '10-12' } })]);
+    assert.equal(r.data.profile.ageGroup, '10-12');
+  }
+  assert.equal((await call('POST', '/children', { token: p.token, body: { ageGroup: '16-18', avatarId: 'rara', lang: 'id' } })).status, 400);
+});
+
 test('amounts are limited, also for simultaneous requests', async () => {
   const p = await signUp();
   const all = await Promise.all(Array.from({ length: 25 }, () => call('POST', '/children', { token: p.token, body: { ageGroup: '4-5', avatarId: 'rara', lang: 'id' } })));

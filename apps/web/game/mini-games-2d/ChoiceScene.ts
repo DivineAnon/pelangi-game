@@ -36,7 +36,7 @@ export abstract class ChoiceScene extends GameScene {
     this.ask();
     this.choices = this.options().map((value, i) => {
       const paint = this.add.graphics();
-      const face = this.pictures ? this.add.image(0, 0, value) : this.text(value);
+      const face = this.pictures ? this.add.image(0, 0, value) : this.text(value.length > 8 ? value.replace(' ', '\n') : value).setAlign('center');
       const box = this.keep(this.add.container(0, 0, [paint, face]));
       box.on('pointerdown', () => this.choose(i));
       return { box, paint, face };
@@ -46,14 +46,20 @@ export abstract class ChoiceScene extends GameScene {
   protected place(box: Box) {
     const n = this.choices.length;
     const cards = this.bare ? this.grid(n, box) : null;
-    const bh = cards ? cards.size * 0.88 : Math.min(box.h * this.share, (box.w / n) * (this.pictures ? 0.92 : 0.8));
-    const bw = cards ? bh : Math.min((box.w / n) * 0.9, bh * (this.pictures ? 1 : 1.35));
-    const q: Box = { ...box, h: box.h - bh - this.unit * 0.06 };
+    // Words need width: two per row on a tall screen, wide cards on a wide one.
+    const words = !this.pictures && this.options().some((o) => o.length > 4);
+    const cols = words && box.w < box.h ? 2 : n;
+    const rows = Math.ceil(n / cols);
+    const bh = cards ? cards.size * 0.88 : words ? Math.min(box.h * (rows > 1 ? 0.13 : 0.22), this.unit * 0.2) : Math.min(box.h * this.share, (box.w / n) * (this.pictures ? 0.92 : 0.8));
+    const bw = cards ? bh : words ? Math.min((box.w / cols) * 0.94, bh * 4) : Math.min((box.w / n) * 0.9, bh * (this.pictures ? 1 : 1.35));
+    const q: Box = { ...box, h: box.h - bh * (1 + (rows - 1) * 1.2) - this.unit * 0.06 };
     if (!cards) { this.panel(this.board, q, ...this.boardColors); this.placeQuestion(q); }
     this.choices.forEach((c, i) => {
-      const at = cards?.spots[i] ?? { x: box.x + box.w / 2 + (i - (n - 1) / 2) * Math.min(box.w / n, bw * 1.25), y: box.y + box.h - bh * 0.56 };
+      const row = Math.floor(i / cols);
+      const inRow = Math.min(cols, n - row * cols);
+      const at = cards?.spots[i] ?? { x: box.x + box.w / 2 + ((i % cols) - (inRow - 1) / 2) * Math.min(box.w / cols, bw * 1.25), y: box.y + box.h - bh * 0.56 - (rows - 1 - row) * bh * 1.2 };
       c.box.setPosition(at.x, at.y).setSize(bw, bh).setScale(1).setInteractive({ useHandCursor: true });
-      if ('setFontSize' in c.face) this.fit(c.face, bh * 0.66, bw * 0.88); else c.face.setDisplaySize(bh * 0.8, bh * 0.8);
+      if ('setFontSize' in c.face) this.fit(c.face, bh * (c.face.text.includes('\n') ? 0.36 : 0.66), bw * 0.88); else c.face.setDisplaySize(bh * 0.8, bh * 0.8);
       this.paint(i);
     });
   }

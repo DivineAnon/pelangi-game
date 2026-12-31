@@ -1,6 +1,6 @@
 'use client';
 import { avatars, games, ui, type GameDef } from '@pelangi/content';
-import type { MiniGameRef, Profile } from '@pelangi/game-core';
+import { isOlder, type MiniGameRef, type Profile } from '@pelangi/game-core';
 import { useEffect, useState } from 'react';
 import { Art, BackIcon, ToyButton } from '@/components/ui';
 import { artSvg } from '@/game/art';
@@ -20,7 +20,11 @@ export function GamesScreen({ profile, onLeave }: { profile: Profile; onLeave: (
   const [prize, setPrize] = useState<{ prize: Prize; game: MiniGameRef } | null>(null);
   useEffect(() => { speak(ui.games, lang); }, [lang]);
   const avatar = avatars.find((a) => a.id === profile.avatarId) ?? avatars[0]!;
-  const open = (g: GameDef) => { speak(g.name, lang); setPlaying({ code: g.code, theme: g.themes[Math.floor(Math.random() * g.themes.length)] }); };
+  const open = (g: GameDef) => {
+    const themes = (isOlder(profile.ageGroup) && g.olderThemes) || g.themes;
+    speak(g.name, lang);
+    setPlaying({ code: g.code, theme: themes[Math.floor(Math.random() * themes.length)] });
+  };
 
   return (
     <main className="screen safe flex flex-col gap-3">

@@ -1,7 +1,8 @@
-import { animals, habitatNames, ui, type Animal, type Habitat } from '@pelangi/content';
-import { habitatChoices, shuffle } from '@pelangi/game-core';
+import { animals, habitatClues, habitatNames, ui, type Animal, type Habitat } from '@pelangi/content';
+import { habitatChoices, isOlder, shuffle } from '@pelangi/game-core';
 import type Phaser from 'phaser';
 import { GameScene, run, say, type Box, type Move } from './GameScene';
+import type { Text } from '@pelangi/game-core';
 import type { MiniGameContext } from './registry';
 
 const habitats: Habitat[] = ['farm', 'forest', 'sea', 'ice'];
@@ -10,7 +11,7 @@ interface Place { art: Phaser.GameObjects.Image; frame: Phaser.GameObjects.Graph
 /** Drag the animal home, or tap its home. */
 class LiveScene extends GameScene {
   art: Record<string, string>;
-  private list: { animal: Animal; options: Habitat[] }[];
+  private list: { animal: Animal; options: Habitat[]; clue?: Text }[];
   private places: Place[] = [];
   private animal!: Phaser.GameObjects.Image;
   private arrived: Place | null = null;
@@ -21,13 +22,14 @@ class LiveScene extends GameScene {
     this.list = shuffle(habitats).map((home) => ({
       animal: shuffle(animals.filter((a) => a.habitat === home))[0]!,
       options: shuffle([home, ...shuffle(habitats.filter((h) => h !== home)).slice(0, habitatChoices(ctx.age) - 1)]),
+      clue: isOlder(ctx.age) ? shuffle(habitatClues[home][ctx.age])[0]! : undefined,
     }));
     this.art = { ...Object.fromEntries(habitats.map((h) => [h, `habitat:${h}`])), ...Object.fromEntries(this.list.map(({ animal: a }) => [a.id, `animal:${a.id}`])) };
   }
   private get question() { return this.list[this.round]!; }
 
   protected setup() {
-    const { animal, options } = this.question;
+    const { animal, options, clue } = this.question;
     this.arrived = null;
     this.places = options.map((id) => {
       const place: Place = { id, frame: this.keep(this.add.graphics()), art: this.pic(id).setInteractive({ useHandCursor: true }) };
@@ -38,7 +40,8 @@ class LiveScene extends GameScene {
       const place = this.places.find(({ art }) => Math.abs(art.x - x) < art.displayWidth * 0.56 && Math.abs(art.y - y) < art.displayHeight * 0.56);
       return !!place && this.choose(place);
     });
-    this.ctx.say(this.round ? say(`Di mana rumah ${animal.name.id.toLowerCase()}?`, `Where does the ${animal.name.en.toLowerCase()} live?`) : ui.liveIntro);
+    if (clue) this.animal.setTintFill(0x3b2a63); // only a shadow: the clue says where it belongs
+    this.ctx.say(clue ?? (this.round ? say(`Di mana rumah ${animal.name.id.toLowerCase()}?`, `Where does the ${animal.name.en.toLowerCase()} live?`) : ui.liveIntro));
   }
 
   protected place({ x, y, w, h }: Box) {
@@ -63,7 +66,7 @@ class LiveScene extends GameScene {
     const h = habitatNames[place.id]!;
     if (place.id !== animal.habitat) { this.oops(place.art, say(`Itu ${h.id.toLowerCase()}. Coba yang lain, ya!`, `That is the ${h.en.toLowerCase()}. Try another one!`)); return false; }
     this.arrived = place;
-    this.animal.disableInteractive().setPosition(place.art.x, place.art.y);
+    this.animal.clearTint().disableInteractive().setPosition(place.art.x, place.art.y);
     this.tweens.add({ targets: this.animal, y: place.art.y - this.animal.displayHeight * 0.2, duration: 200, yoyo: true, repeat: 2, ease: 'Quad.out' });
     this.solved(say(`${n.id} tinggal di ${h.id.toLowerCase()}!`, `The ${n.en.toLowerCase()} lives in the ${h.en.toLowerCase()}!`), 2400);
     return true;

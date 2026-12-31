@@ -1,6 +1,6 @@
-import { applyEvent, BODY_RADIUS, makeQuestions, newProfile, type AgeGroup, type GameEvent, type Lang, type QuizKind } from '@pelangi/game-core';
+import { AGES, applyEvent, BODY_RADIUS, isOlder, makeQuestions, newProfile, type GameEvent, type Lang, type QuizKind } from '@pelangi/game-core';
 import { describe, expect, it } from 'vitest';
-import { allQuests, animalById, avatars, badges, cardSets, catalog, earnedBadges, games, isUnlocked, puzzlePictures, quizContent, things, worldObstacles, worlds } from './index.ts';
+import { allQuests, animalById, animalClues, animals, avatars, badges, cardSets, catalog, earnedBadges, games, habitatClues, isUnlocked, puzzlePictures, quizContent, things, worldObstacles, worlds } from './index.ts';
 
 const known = (art: string) => (art.startsWith('animal:') ? animalById.has(art.slice(7)) : art in things);
 
@@ -58,8 +58,33 @@ it('opens every world and earns every badge by playing all quests', () => {
 });
 
 const kinds: QuizKind[] = ['logic', 'language', 'math'];
-const plays = kinds.flatMap((kind) => (['3-4', '4-5', '5-6'] as AgeGroup[]).flatMap((age) => [1, 2, 3].flatMap((level) => (['id', 'en'] as Lang[]).map((lang) => ({ kind, age, level, lang })))));
+const plays = kinds.flatMap((kind) => AGES.flatMap((age) => [1, 2, 3].flatMap((level) => (['id', 'en'] as Lang[]).map((lang) => ({ kind, age, level, lang })))));
 const drawn = (face: string) => face.startsWith('=') || /^(ear|(\d+\*)?shape:.+|habitat:(farm|forest|sea|ice))$/.test(face) || known(face.replace(/^\d+\*/, ''));
+
+/** Works every written sum out again, independent of the question maker. */
+function checkOlder(show: string[], right: string, options: string[]) {
+  expect(options.length).toBeGreaterThanOrEqual(3);
+  expect(new Set(options).size).toBe(options.length);
+  const plain = (s: string) => s.replace(/^=/, '').replaceAll('−', '-').replaceAll('×', '*').replaceAll('÷', '/').replaceAll('²', '**2').replace(/(\d+)%/, '$1/100');
+  const answer = Number(plain(right));
+  const equation = plain(show[0] ?? '').match(/^(-?\d+)x \+ (\d+) = (-?\d+)$/);
+  if (equation) expect(Number(equation[1]) * answer + Number(equation[2])).toBe(Number(equation[3]));
+  else if (show.length === 1 && /^[\d\s+*/().-]+$/.test(plain(show[0]!))) expect(Number(eval(plain(show[0]!)))).toBeCloseTo(answer);
+}
+
+it('written questions never offer the same word twice', () => {
+  const lists = Object.values(quizContent.older.words).flatMap((w) => Object.values(w).flat());
+  for (const q of lists) expect(new Set([q.show, q.right, ...q.wrong].map((x) => x.toLowerCase())).size, q.right).toBe(5);
+  for (const q of Object.values(quizContent.older.analogies).flat()) expect(new Set([q.answer, ...q.wrong].map((x) => x.id)).size, q.answer.id).toBe(4);
+});
+it('every animal and place has clues for older children', () => {
+  for (const a of animals) for (const age of AGES.filter(isOlder)) {
+    const clue = animalClues[a.id]![age];
+    expect(clue.id.toLowerCase()).not.toContain(a.name.id.toLowerCase());
+    expect(clue.en.toLowerCase()).not.toContain(a.name.en.toLowerCase());
+    expect(habitatClues[a.habitat][age].length).toBeGreaterThan(1);
+  }
+});
 
 it.each(plays)('$kind questions for $age level $level in $lang have one right answer', ({ kind, age, level, lang }) => {
   for (let i = 0; i < 100; i++) {
@@ -72,6 +97,7 @@ it.each(plays)('$kind questions for $age level $level in $lang have one right an
       expect(options.filter((o) => o === right), JSON.stringify(options)).toHaveLength(1);
       expect(ask.id + ask.en).not.toContain('undefined');
       const n = (face: string) => Number(face.replace('=', '').split('*')[0]);
+      if (isOlder(age)) { checkOlder(show, right, options); continue; }
       if (/^\d+\*/.test(right) && !show.length) {
         const counts = options.map(n);
         expect(n(right)).toBe(ask.id.includes('banyak') ? Math.max(...counts) : Math.min(...counts));

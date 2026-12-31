@@ -1,6 +1,11 @@
 export type Lang = 'id' | 'en';
 export type Text = Record<Lang, string>;
-export type AgeGroup = '3-4' | '4-5' | '5-6';
+export type YoungAge = '3-4' | '4-5' | '5-6';
+export type OlderAge = '7-9' | '10-12' | '13-15';
+export type AgeGroup = YoungAge | OlderAge;
+export const AGES: readonly AgeGroup[] = ['3-4', '4-5', '5-6', '7-9', '10-12', '13-15'];
+/** From 7 the games ask for reading, calculating and remembering, so they follow their own rules. */
+export const isOlder = (age: AgeGroup): age is OlderAge => age === '7-9' || age === '10-12' || age === '13-15';
 export interface Vec2 { x: number; z: number }
 
 export interface MiniGameRef {

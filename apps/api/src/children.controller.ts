@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { avatars, worlds } from '@pelangi/content';
-import { parseEvent, type AgeGroup, type GameEvent, type Lang, type Profile } from '@pelangi/game-core';
+import { AGES, parseEvent, type AgeGroup, type GameEvent, type Lang, type Profile } from '@pelangi/game-core';
 import { Transform } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 import { randomUUID } from 'node:crypto';
@@ -11,7 +11,6 @@ import { PrismaService } from './prisma.service.ts';
 import { DAY, ProgressService } from './progress.service.ts';
 
 const MAX_OPEN_SESSIONS = 200; // per child in a day
-const AGES = ['3-4', '4-5', '5-6'];
 const AVATARS = avatars.map((a) => a.id);
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 

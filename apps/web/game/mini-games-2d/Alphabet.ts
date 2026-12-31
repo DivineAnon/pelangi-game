@@ -1,5 +1,5 @@
 import { things, ui } from '@pelangi/content';
-import { makeLetterRounds, type LetterRound } from '@pelangi/game-core';
+import { isOlder, makeLetterRounds, type LetterRound } from '@pelangi/game-core';
 import type Phaser from 'phaser';
 import { ChoiceScene } from './ChoiceScene';
 import { run, say, type Box } from './GameScene';
@@ -16,7 +16,7 @@ class AlphabetScene extends ChoiceScene {
     const list = makeLetterRounds(ctx.age, ctx.level, 4, words);
     super(ctx, list.length);
     this.list = list;
-    this.art = Object.fromEntries(list.flatMap((r) => (r.word ? [[r.word.id, r.word.id]] : [])));
+    this.art = Object.fromEntries(list.flatMap((r) => (r.word && (!isOlder(ctx.age) || ctx.age === '7-9') ? [[r.word.id, r.word.id]] : [])));
   }
 
   private get question() { return this.list[this.round]!; }
@@ -24,8 +24,16 @@ class AlphabetScene extends ChoiceScene {
   protected correct() { return this.question.options.indexOf(this.question.letter); }
 
   protected ask() {
-    const { word, letter } = this.question;
-    this.picture = word && this.pic(word.id);
+    const { word, letter, shown } = this.question;
+    this.picture = word && this.art[word.id] ? this.pic(word.id) : undefined;
+    if (shown) {
+      this.word = this.keep(this.text(shown));
+      // The line is also written on the screen, so it must not contain the word.
+      this.ctx.say(this.picture ? say('Huruf apa yang hilang?', 'Which letter is missing?')
+        : this.ctx.age === '13-15' ? say('Kata apa yang bisa disusun? Ada huruf yang tidak terpakai.', 'Which word can you build? Some letters are left over.')
+        : say('Kata apa yang tersusun dari huruf ini?', 'Which word do these letters make?'));
+      return;
+    }
     // Ages 4-5 see the word with a gap; ages 5-6 only see the picture.
     this.word = this.keep(this.text(!word ? letter : this.ctx.age === '4-5' ? `_${word.name.slice(1).toLowerCase()}` : '?'));
     const both = (t: { id: string; en: string }, end: string) => say(`${t.id} ${end}`, `${t.en} ${end}`);
@@ -34,7 +42,7 @@ class AlphabetScene extends ChoiceScene {
 
   protected placeQuestion({ x, y, w, h }: Box) {
     const cx = x + w / 2;
-    if (!this.picture) { this.word.setPosition(cx, y + h / 2).setFontSize(h * 0.7); return; }
+    if (!this.picture) { this.word.setPosition(cx, y + h / 2); this.fit(this.word, h * 0.7, w * 0.9); return; }
     const beside = w > h * 1.5;
     const size = beside ? Math.min(h * 0.8, w * 0.4) : Math.min(h * 0.6, w * 0.7);
     this.picture.setDisplaySize(size, size).setPosition(beside ? x + w * 0.27 : cx, beside ? y + h / 2 : y + size * 0.6);
@@ -47,6 +55,7 @@ class AlphabetScene extends ChoiceScene {
     const { word, letter } = this.question;
     if (!word) return undefined;
     this.word.setText(word.name);
+    if (letter === word.name) return say(`${letter}!`, `${letter}!`);
     return say(`${letter}! ${word.name}!`, `${letter}! ${word.name}!`);
   }
 }

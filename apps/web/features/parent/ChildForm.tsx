@@ -1,6 +1,6 @@
 'use client';
 import { avatars, pui } from '@pelangi/content';
-import type { AgeGroup, ChildSave, Lang, Settings } from '@pelangi/game-core';
+import { AGES, type AgeGroup, type ChildSave, type Lang, type Settings } from '@pelangi/game-core';
 import { useState } from 'react';
 import { Art } from '@/components/ui';
 import { faceSvg } from '@/game/art';
@@ -49,7 +49,7 @@ export function ChildForm({ child, lang }: { child: ChildSave; lang: Lang }) {
             <div className="flex items-center gap-3"><button className="btn" type="submit">{pui.save[lang]}</button><span role="status">{state.saved ? pui.saved[lang] : state.error}</span></div>
           </form>
         )}
-        {choice<AgeGroup>(pui.age[lang], p.ageGroup, [['3-4', '3–4'], ['4-5', '4–5'], ['5-6', '5–6']], (ageGroup) => set({ ageGroup }))}
+        {choice<AgeGroup>(pui.age[lang], p.ageGroup, AGES.map((a) => [a, a.replace('-', '–')]), (ageGroup) => set({ ageGroup }))}
         <fieldset>
           <legend className="mb-1.5 font-extrabold">{pui.character[lang]}</legend>
           <div className="flex flex-wrap gap-2">
