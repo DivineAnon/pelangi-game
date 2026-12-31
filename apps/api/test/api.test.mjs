@@ -42,7 +42,7 @@ const sync = (p, child, events, token = p.deviceToken) => call('POST', `/childre
 
 test('content is public and complete', async () => {
   const [worlds, quests, games, avatars] = await Promise.all(['/worlds', '/quests', '/mini-games', '/avatars'].map((p) => call('GET', p)));
-  assert.equal(worlds.data.length, 6); assert.equal(quests.data.length, 30); assert.equal(games.data.length, 14); assert.ok(avatars.data.length >= 5);
+  assert.equal(worlds.data.length, 8); assert.equal(quests.data.length, 40); assert.equal(games.data.length, 14); assert.ok(avatars.data.length >= 5);
   assert.deepEqual((await call('GET', `/worlds/${worlds.data[0].code}`)).data.levels.map((l) => l.quests.length), [2, 3]);
   assert.equal((await call('GET', '/worlds/nowhere')).status, 404);
   assert.equal(await db.contentAsset.count() > 60, true);
@@ -114,6 +114,17 @@ test('a finished quest is stored once, however often it is sent', async () => {
   const report = (await call('GET', `/parent/reports/${c.id}`, { token: p.token })).data;
   assert.equal(report.history.length, 1); assert.equal(report.questsCompleted, 1);
   assert.ok(!('score' in report.history[0]));
+});
+
+test('a world added after its door was already earned is open', async () => {
+  const p = await signUp(); const c = await addChild(p);
+  const { worlds } = await import('@pelangi/content');
+  const r = await sync(p, c, worlds[0].quests.slice(0, 2).flatMap((q) => [fact({ type: 'quest-started', quest: q.id }), ...q.spots.map((_, spot) => fact({ type: 'item-found', quest: q.id, spot })),
+    fact({ type: 'game-finished', quest: q.id, session: session(q.miniGame.code) })]));
+  assert.equal(r.status, 200);
+  await db.childProgress.deleteMany({ where: { childId: c.id, world: { code: worlds[1].id } } }); // as if world 2 was published later
+  const progress = (await call('GET', `/progress/${c.id}`, { token: p.token })).data;
+  assert.deepEqual(progress.worlds.slice(0, 3).map((w) => w.unlocked), [true, true, false]);
 });
 
 test('two devices sending at the same time lose nothing', async () => {

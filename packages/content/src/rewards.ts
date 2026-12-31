@@ -28,7 +28,7 @@ export const badges: Badge[] = [
   { id: 'animal-friend', name: { id: 'Sahabat hewan', en: 'Animal friend' }, icon: 'butterfly', earned: (p) => p.animals.length >= 6 },
   { id: 'dress-up', name: { id: 'Si gaya', en: 'Dressed up' }, icon: 'hat', earned: (p) => p.accessories.length >= 1 },
   ...worlds.map((w, i): Badge => ({
-    id: w.id, icon: ['house', 'tree', 'fish', 'rocket', 'paint', 'crown'][i]!,
+    id: w.id, icon: ['house', 'tree', 'fish', 'rocket', 'paint', 'crown', 'bone', 'bus'][i]!,
     name: { id: `Pahlawan ${w.name.id}`, en: `${w.name.en} hero` }, earned: (p) => worldDone(p, w.id) === w.quests.length,
   })),
 ];

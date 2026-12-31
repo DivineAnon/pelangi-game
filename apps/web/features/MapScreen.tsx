@@ -10,8 +10,8 @@ import { IslandArt } from './IslandArt';
 
 /** Island centres in percent of the map, for landscape and portrait. */
 const spots = [
-  { l: [11, 68], p: [29, 87] }, { l: [26, 38], p: [72, 74] }, { l: [43, 66], p: [28, 58] },
-  { l: [58, 30], p: [72, 42] }, { l: [74, 62], p: [28, 27] }, { l: [89, 32], p: [71, 12] },
+  { l: [10, 72], p: [28, 90] }, { l: [21, 30], p: [72, 79] }, { l: [33, 72], p: [28, 67.5] }, { l: [44.5, 28], p: [72, 56] },
+  { l: [56, 71], p: [28, 44.5] }, { l: [67.5, 30], p: [72, 33] }, { l: [79, 72], p: [28, 21.5] }, { l: [90, 31], p: [71, 10] },
 ] as const;
 
 const BANDS = ['#F2647C', '#FF9A4D', '#FFD057', '#5CC9B0', '#75A8F7', '#B58AE8'];
@@ -48,8 +48,8 @@ export function MapScreen({ profile, onEnter, onGo, onHome }: {
         <ToyButton round label={ui.back[lang]} onClick={onHome}><BackIcon /></ToyButton>
         <h1 className="sr-only">{ui.whereTo[lang]}</h1>
         <div className="mx-auto flex gap-2">
-          <span className="pill" title={ui.stars[lang]}><Art svg={artSvg('star')} alt={ui.stars[lang]} className="size-9" />{profile.stars}</span>
-          <span className="pill" title={ui.coins[lang]}><Art svg={artSvg('coin')} alt={ui.coins[lang]} className="size-9" />{profile.coins}</span>
+          <span className="pill max-[360px]:gap-1! max-[360px]:px-2!" title={ui.stars[lang]}><Art svg={artSvg('star')} alt={ui.stars[lang]} className="size-9 max-[360px]:size-6" />{profile.stars}</span>
+          <span className="pill max-[360px]:gap-1! max-[360px]:px-2!" title={ui.coins[lang]}><Art svg={artSvg('coin')} alt={ui.coins[lang]} className="size-9 max-[360px]:size-6" />{profile.coins}</span>
         </div>
         <ToyButton round label={(profile.sound ? ui.soundOff : ui.soundOn)[lang]} onClick={() => dispatch({ type: 'settings', changes: { sound: !profile.sound } })}>
           {profile.sound ? <SoundIcon /> : <MuteIcon />}

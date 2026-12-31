@@ -17,9 +17,9 @@ export const games: GameDef[] = [
   { code: 'shape-matcher', name: { id: 'Cocokkan Bentuk', en: 'Shape Matcher' }, category: 'mathematics', icon: 'block', themes: ['shapes'] },
   { code: 'alphabet', name: { id: 'Petualangan Huruf', en: 'Alphabet Adventure' }, category: 'language', icon: 'book', themes: ['letters'] },
   { code: 'animal-sounds', name: { id: 'Suara Hewan', en: 'Animal Sounds' }, category: 'nature', icon: 'trumpet', themes: ['farm', 'forest'] },
-  { code: 'memory-match', name: { id: 'Kartu Kembar', en: 'Memory Match' }, category: 'thinking', icon: 'butterfly', themes: ['food', 'sea', 'space', 'toys', 'animals'] },
+  { code: 'memory-match', name: { id: 'Kartu Kembar', en: 'Memory Match' }, category: 'thinking', icon: 'butterfly', themes: ['food', 'sea', 'space', 'toys', 'animals', 'dino'] },
   { code: 'coloring', name: { id: 'Dunia Mewarnai', en: 'Coloring World' }, category: 'creativity', icon: 'paint', themes: ['fish', 'rocket', 'butterfly', 'house'], olderThemes: ['mandala'] },
-  { code: 'puzzle', name: { id: 'Petualangan Puzzle', en: 'Puzzle Adventure' }, category: 'thinking', icon: 'kite', themes: ['village', 'sea', 'space', 'music'] },
+  { code: 'puzzle', name: { id: 'Petualangan Puzzle', en: 'Puzzle Adventure' }, category: 'thinking', icon: 'kite', themes: ['village', 'sea', 'space', 'music', 'dino', 'city'] },
   { code: 'music', name: { id: 'Taman Musik', en: 'Music Playground' }, category: 'creativity', icon: 'note', themes: ['bars'] },
   { code: 'where-live', name: { id: 'Di Mana Rumahku?', en: 'Where Do I Live?' }, category: 'nature', icon: 'house', themes: ['habitats'] },
   { code: 'garden', name: { id: 'Kebun Kecil', en: 'Little Garden' }, category: 'nature', icon: 'sunflower', themes: ['flowers', 'forest'] },
@@ -43,6 +43,7 @@ export const cardSets: Record<string, string[]> = {
   space: ['star', 'moon', 'sun', 'planet', 'rocket', 'crystal'],
   toys: ['ball', 'kite', 'balloon', 'drum', 'block', 'car', 'hat', 'umbrella'],
   animals: ['animal:lion', 'animal:elephant', 'animal:monkey', 'animal:frog', 'animal:cow', 'animal:duck'],
+  dino: ['egg', 'bone', 'fern', 'footprint', 'volcano', 'leaf', 'mushroom', 'tree'],
 };
 
 /** Puzzle pictures: a background and things placed on it as [art, x, y, size] on a 300 by 300 sheet. */
@@ -51,4 +52,6 @@ export const puzzlePictures: Record<string, { sky: string; ground: string; parts
   sea: { sky: '#6CC5F2', ground: '#F6DDA4', parts: [['fish', 30, 40, 130], ['animal:turtle', 158, 84, 124], ['seastar', 24, 200, 84], ['shell', 196, 212, 76]] },
   space: { sky: '#4B3F8F', ground: '#8C7BE0', parts: [['planet', 20, 20, 120], ['star', 210, 24, 62], ['rocket', 128, 70, 160], ['moon', 26, 176, 88]] },
   music: { sky: '#FFE3EC', ground: '#FFD98A', parts: [['guitar', 14, 74, 156], ['drum', 164, 158, 118], ['note', 176, 18, 84], ['trumpet', 60, 6, 90]] },
+  dino: { sky: '#FFD9A8', ground: '#A5CF6B', parts: [['volcano', 96, 14, 190], ['fern', 8, 74, 120], ['egg', 40, 184, 92], ['bone', 172, 196, 96]] },
+  city: { sky: '#BFE6FF', ground: '#C4CCDA', parts: [['house', 14, 60, 132], ['traffic-light', 200, 40, 104], ['firetruck', 26, 176, 112], ['bus', 158, 164, 122]] },
 };
