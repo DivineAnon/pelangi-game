@@ -1,5 +1,5 @@
 import { applyEvent, newProfile, parseEvent } from './progress.ts';
-import type { AgeGroup, Catalog, GameEvent, Lang, Profile } from './types.ts';
+import { AGES, type AgeGroup, type Catalog, type GameEvent, type Lang, type Profile } from './types.ts';
 
 export interface ChildSave {
   id: string;
@@ -33,7 +33,7 @@ export function parseSave(raw: unknown): SaveFile | null {
   const okChild = (c: ChildSave) => {
     const p = c?.profile;
     return typeof c?.id === 'string' && Array.isArray(c.outbox) && c.outbox.every((e) => parseEvent(e))
-      && p?.version === 2 && ['3-4', '4-5', '5-6'].includes(p.ageGroup) && ['id', 'en'].includes(p.lang)
+      && p?.version === 2 && AGES.includes(p.ageGroup) && ['id', 'en'].includes(p.lang)
       && Number.isFinite(p.stars) && Number.isFinite(p.coins)
       && [p.stickers, p.animals, p.accessories, p.sessions].every(Array.isArray)
       && [p.quests, p.levels, p.playDays, p.settingsAt].every((o) => typeof o === 'object' && o !== null);

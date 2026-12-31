@@ -1,5 +1,5 @@
 import { adaptLevel } from './difficulty.ts';
-import type { AgeGroup, Catalog, GameEvent, GameSession, Lang, Profile, Settings } from './types.ts';
+import { AGES, type AgeGroup, type Catalog, type GameEvent, type GameSession, type Lang, type Profile, type Settings } from './types.ts';
 
 const MAX_SESSIONS = 200; // shortcut: a profile carries only the newest sessions; the server keeps all of them
 export const STARS_PER_GAME = 3;
@@ -79,7 +79,7 @@ const isName = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9-]
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const settingRules: Record<keyof Settings, (v: unknown) => boolean> = {
-  ageGroup: (v) => v === '3-4' || v === '4-5' || v === '5-6',
+  ageGroup: (v) => AGES.includes(v as AgeGroup),
   avatarId: isName,
   lang: (v) => v === 'id' || v === 'en',
   sound: (v) => typeof v === 'boolean',

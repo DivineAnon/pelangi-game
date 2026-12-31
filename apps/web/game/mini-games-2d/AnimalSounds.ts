@@ -1,5 +1,5 @@
-import { animals, ui, type Animal } from '@pelangi/content';
-import { shuffle } from '@pelangi/game-core';
+import { animalClues, animals, ui, type Animal } from '@pelangi/content';
+import { isOlder, shuffle } from '@pelangi/game-core';
 import type Phaser from 'phaser';
 import { animalCry, speak } from '@/services/audio';
 import { ChoiceScene } from './ChoiceScene';
@@ -17,6 +17,12 @@ class SoundScene extends ChoiceScene {
 
   constructor(ctx: MiniGameContext) {
     super(ctx, 4);
+    if (isOlder(ctx.age)) { // facts instead of sounds
+      const others = ctx.age === '7-9' ? 2 : 3;
+      this.list = shuffle(animals).slice(0, 4).map((animal) => ({ animal, options: shuffle([animal, ...shuffle(animals.filter((a) => a !== animal)).slice(0, others)]) }));
+      this.art = { ear: 'ear', ...Object.fromEntries(animals.map((a) => [a.id, `animal:${a.id}`])) };
+      return;
+    }
     const loud = animals.filter((a) => a.cry);
     const near = loud.filter((a) => a.habitat === ctx.theme);
     const pool = ctx.level > 1 || near.length < 4 ? loud : near;
@@ -32,6 +38,7 @@ class SoundScene extends ChoiceScene {
     this.bubble = this.add.graphics();
     this.icon = this.add.image(0, 0, 'ear');
     this.ear = this.keep(this.add.container(0, 0, [this.bubble, this.icon])).on('pointerdown', () => { if (!this.busy) this.cry(); });
+    if (isOlder(this.ctx.age)) { this.cry(); return; }
     this.ctx.say(ui.soundIntro);
     const round = this.round;
     this.time.delayedCall(1900, () => { if (this.round === round && !this.busy) this.cry(); });
@@ -40,6 +47,8 @@ class SoundScene extends ChoiceScene {
   /** The cry, then the word for it, so the round also works for a child who cannot hear the difference yet. */
   private cry() {
     const { animal } = this.question;
+    const { age } = this.ctx;
+    if (isOlder(age)) { this.ctx.say(animalClues[animal.id]![age]); return; }
     animalCry(animal.id);
     this.tweens.add({ targets: this.ear, scale: 1.14, duration: 160, yoyo: true, repeat: 3 });
     const round = this.round;
@@ -55,6 +64,7 @@ class SoundScene extends ChoiceScene {
 
   protected right() {
     const { animal: a } = this.question;
+    if (isOlder(this.ctx.age)) return a.name;
     animalCry(a.id);
     return say(`${a.name.id}! ${a.cry!.id}`, `${a.name.en}! ${a.cry!.en}`);
   }

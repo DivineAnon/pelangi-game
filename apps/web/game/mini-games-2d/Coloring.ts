@@ -1,4 +1,5 @@
 import { ui } from '@pelangi/content';
+import { isOlder } from '@pelangi/game-core';
 import type Phaser from 'phaser';
 import { sfx } from '@/services/audio';
 import { GameScene, run, say, type Box, type Move } from './GameScene';
@@ -6,7 +7,8 @@ import { coloringPictures } from './pictures';
 import type { MiniGameContext } from './registry';
 
 const PAPER = 400;
-const COLORS = [0xf2647c, 0xff9a4d, 0xffd93d, 0x6ccb6e, 0x75a8f7, 0xb58ae8, 0xa8683e, 0x3b2a63];
+const BASIC = [0xf2647c, 0xff9a4d, 0xffd93d, 0x6ccb6e, 0x75a8f7, 0xb58ae8, 0xa8683e, 0x3b2a63];
+const FULL = [...BASIC, 0xffffff, 0x2f9e8f, 0x2f5fc4, 0xffb3c4];
 interface Stroke { color: number; points: { x: number; y: number }[] }
 const svg = (body: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PAPER} ${PAPER}">${body}</svg>`;
 
@@ -23,6 +25,8 @@ class ColoringScene extends GameScene {
   private done!: Phaser.GameObjects.Container;
   private doneBack!: Phaser.GameObjects.Graphics;
   private color = 0;
+  private colors: number[];
+  private brush: number;
   private filled = new Set<number>();
   private strokes: Stroke[] = [];
   private drawing: Stroke | null = null;
@@ -31,6 +35,8 @@ class ColoringScene extends GameScene {
   constructor(ctx: MiniGameContext) {
     super(ctx, 1);
     const picture = coloringPictures[ctx.theme]!;
+    this.colors = isOlder(ctx.age) ? FULL : BASIC;
+    this.brush = isOlder(ctx.age) ? 3.5 : 7;
     this.areas = picture.areas;
     this.art = { check: 'check', extra: svg(picture.extra) };
     picture.areas.forEach((d, i) => {
@@ -49,7 +55,7 @@ class ColoringScene extends GameScene {
     });
     this.layers.push(this.pic('extra'));
     this.ink = this.keep(this.add.graphics());
-    this.pots = COLORS.map((_, i) => this.keep(this.add.graphics()).on('pointerdown', () => { this.color = i; sfx.tap(); this.paintPots(); }));
+    this.pots = this.colors.map((_, i) => this.keep(this.add.graphics()).on('pointerdown', () => { this.color = i; sfx.tap(); this.paintPots(); }));
     this.doneBack = this.add.graphics();
     this.done = this.keep(this.add.container(0, 0, [this.doneBack, this.add.image(0, 0, 'check')]));
     this.done.on('pointerdown', () => {
@@ -66,7 +72,7 @@ class ColoringScene extends GameScene {
   protected place({ x, y, w, h }: Box) {
     const wide = w > h;
     const across = wide ? 2 : 4;
-    const down = COLORS.length / across;
+    const down = this.colors.length / across;
     const pot = wide ? Math.min(h / (down + 1.3), w * 0.13) : Math.min(w / across, h * 0.11);
     const s = Math.min(wide ? w - pot * across - 24 : w, wide ? h : h - pot * (down + 1.15) - 12);
     const left = wide ? x + (w - s - pot * across - 24) / 2 : x + (w - s) / 2;
@@ -75,7 +81,7 @@ class ColoringScene extends GameScene {
     this.layers.forEach((l) => l.setPosition(left + s / 2, y + s / 2).setDisplaySize(s * 0.97, s * 0.97));
     const px = wide ? left + s + 24 : x + (w - pot * across) / 2;
     const py = wide ? y : y + s + 12;
-    this.potAt = COLORS.map((_, i) => ({ x: px + (i % across) * pot + pot / 2, y: py + Math.floor(i / across) * pot + pot / 2, r: pot * 0.4 }));
+    this.potAt = this.colors.map((_, i) => ({ x: px + (i % across) * pot + pot / 2, y: py + Math.floor(i / across) * pot + pot / 2, r: pot * 0.4 }));
     this.paintPots();
     const dw = pot * Math.min(across, 3) * 0.94;
     const dh = pot * 0.95;
@@ -90,7 +96,7 @@ class ColoringScene extends GameScene {
       const { x, y, r } = this.potAt[i]!;
       g.clear().setPosition(x, y);
       if (i === this.color) g.fillStyle(0xffffff).fillCircle(0, 0, r * 1.2).lineStyle(r * 0.16, 0x3b2a63).strokeCircle(0, 0, r * 1.2);
-      g.fillStyle(COLORS[i]!).fillCircle(0, 0, r);
+      g.fillStyle(this.colors[i]!).fillCircle(0, 0, r);
       g.setInteractive({ hitArea: { r: r * 1.2 }, hitAreaCallback: (a: { r: number }, px: number, py: number) => Math.hypot(px, py) < a.r, useHandCursor: true });
     });
   }
@@ -127,7 +133,7 @@ class ColoringScene extends GameScene {
     // A short wobble of a small finger still counts as a tap.
     if (stroke.points.every((q) => Math.hypot(q.x - start!.x, q.y - start!.y) < 16)) {
       const i = this.areaAt(start!);
-      if (i >= 0) { this.fills[i]!.setTint(COLORS[stroke.color]!); this.filled.add(i); sfx.bounce(); }
+      if (i >= 0) { this.fills[i]!.setTint(this.colors[stroke.color]!); this.filled.add(i); sfx.bounce(); }
     } else { this.strokes.push(stroke); sfx.pick(); }
     this.redraw();
   }
@@ -135,11 +141,11 @@ class ColoringScene extends GameScene {
   private redraw() {
     const { x, y, s } = this.frame;
     const k = s / PAPER;
-    const r = 7 * k;
+    const r = this.brush * k;
     this.ink.clear();
     for (const { color, points } of this.drawing ? [...this.strokes, this.drawing] : this.strokes) {
       if (points.length < 2) continue;
-      this.ink.fillStyle(COLORS[color]!).lineStyle(r * 2, COLORS[color]!);
+      this.ink.fillStyle(this.colors[color]!).lineStyle(r * 2, this.colors[color]!);
       points.forEach((p, i) => {
         this.ink.fillCircle(x + p.x * k, y + p.y * k, r);
         if (i) this.ink.lineBetween(x + points[i - 1]!.x * k, y + points[i - 1]!.y * k, x + p.x * k, y + p.y * k);

@@ -59,7 +59,7 @@ class QuizScene extends ChoiceScene {
     this.tries = 0;
     this.pictures = !isText(options[0]!);
     this.bare = !show.length;
-    this.share = this.pictures ? 0.4 : 0.26;
+    this.share = !this.pictures ? 0.26 : show.length > 6 ? 0.24 : 0.4; // a square of nine needs the room itself
     this.cards = show.map((face) => this.card(face));
     this.ctx.say(ask);
   }
@@ -71,9 +71,17 @@ class QuizScene extends ChoiceScene {
     const { spots, size } = this.grid(n, { x: x + w * 0.03, y: y + h * 0.04, w: w * 0.94, h: h * 0.92 }, this.question.cols ?? n);
     this.cards.forEach((card, i) => {
       card.setPosition(spots[i]!.x, spots[i]!.y);
-      if ('setFontSize' in card) this.fit(card, size * 0.75, n === 1 ? w * 0.88 : size * 0.96);
+      if ('setFontSize' in card && this.question.cols === 1) this.fit(card, Math.min(size * 0.5, this.unit * 0.09), w * 0.9);
+      else if ('setFontSize' in card && n === 1 && card.text.length > 14) this.wrap(card, w * 0.88, h * 0.86);
+      else if ('setFontSize' in card) this.fit(card, size * 0.75, n === 1 ? w * 0.88 : size * 0.96);
       else card.setDisplaySize(size * 0.86, size * 0.86);
     });
+  }
+
+  /** A sentence takes as many lines as it needs. */
+  private wrap(card: Phaser.GameObjects.Text, width: number, height: number) {
+    card.setAlign('center').setWordWrapWidth(width);
+    for (let size = this.unit * 0.12; size > 12; size *= 0.9) { card.setFontSize(size); if (card.height <= height && card.width <= width) break; }
   }
 
   protected solved(text = this.question.tell) {

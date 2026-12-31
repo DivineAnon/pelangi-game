@@ -1,6 +1,6 @@
 # Petualangan Pelangi
 
-Game petualangan edukatif gratis untuk anak 3–6 tahun. Tanpa iklan, tanpa pembelian, tanpa pelacakan.
+Game petualangan edukatif gratis untuk anak 3–15 tahun. Tanpa iklan, tanpa pembelian, tanpa pelacakan.
 
 ## Menjalankan
 

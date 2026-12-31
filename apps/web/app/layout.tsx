@@ -8,7 +8,7 @@ const nunito = Nunito({ subsets: ['latin'], weight: ['600', '800'], variable: '-
 
 export const metadata: Metadata = {
   title: 'Petualangan Pelangi',
-  description: 'Dunia ceria, petualangan tiada henti! Game petualangan gratis untuk anak 3–6 tahun, tanpa iklan.',
+  description: 'Dunia ceria, petualangan tiada henti! Game petualangan gratis untuk anak 3–15 tahun, tanpa iklan.',
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icons/icon-192.png', apple: '/icons/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'Pelangi', statusBarStyle: 'black-translucent' },

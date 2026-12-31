@@ -8,6 +8,8 @@ export interface GameDef {
   icon: string;
   /** Themes picked from when the child opens the game from the list. */
   themes: string[];
+  /** Used instead of `themes` from age 7. */
+  olderThemes?: string[];
 }
 
 export const games: GameDef[] = [
@@ -16,7 +18,7 @@ export const games: GameDef[] = [
   { code: 'alphabet', name: { id: 'Petualangan Huruf', en: 'Alphabet Adventure' }, category: 'language', icon: 'book', themes: ['letters'] },
   { code: 'animal-sounds', name: { id: 'Suara Hewan', en: 'Animal Sounds' }, category: 'nature', icon: 'trumpet', themes: ['farm', 'forest'] },
   { code: 'memory-match', name: { id: 'Kartu Kembar', en: 'Memory Match' }, category: 'thinking', icon: 'butterfly', themes: ['food', 'sea', 'space', 'toys', 'animals'] },
-  { code: 'coloring', name: { id: 'Dunia Mewarnai', en: 'Coloring World' }, category: 'creativity', icon: 'paint', themes: ['fish', 'rocket', 'butterfly', 'house'] },
+  { code: 'coloring', name: { id: 'Dunia Mewarnai', en: 'Coloring World' }, category: 'creativity', icon: 'paint', themes: ['fish', 'rocket', 'butterfly', 'house'], olderThemes: ['mandala'] },
   { code: 'puzzle', name: { id: 'Petualangan Puzzle', en: 'Puzzle Adventure' }, category: 'thinking', icon: 'kite', themes: ['village', 'sea', 'space', 'music'] },
   { code: 'music', name: { id: 'Taman Musik', en: 'Music Playground' }, category: 'creativity', icon: 'note', themes: ['bars'] },
   { code: 'where-live', name: { id: 'Di Mana Rumahku?', en: 'Where Do I Live?' }, category: 'nature', icon: 'house', themes: ['habitats'] },

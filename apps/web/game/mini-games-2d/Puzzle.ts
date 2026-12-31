@@ -1,5 +1,5 @@
 import { puzzlePictures, ui } from '@pelangi/content';
-import { puzzleGrid, shuffle } from '@pelangi/game-core';
+import { isOlder, puzzleGrid, shuffle } from '@pelangi/game-core';
 import type Phaser from 'phaser';
 import { sfx } from '@/services/audio';
 import { GameScene, run, type Box, type Move } from './GameScene';
@@ -34,7 +34,7 @@ class PuzzleScene extends GameScene {
     const [fw, fh] = [width / this.cols, width / this.rows];
     this.mistakes = 0;
     this.board = this.keep(this.add.graphics());
-    this.ghost = this.pic(key).setAlpha(0.22);
+    this.ghost = this.pic(key).setAlpha(!isOlder(this.ctx.age) ? 0.22 : this.ctx.age === '7-9' ? 0.12 : 0);
     this.lines = this.keep(this.add.graphics());
     const order = shuffle(Array.from({ length: n }, (_, i) => i));
     if (order.every((c, i) => c === i)) order.reverse();

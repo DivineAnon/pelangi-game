@@ -1,6 +1,7 @@
 import { COUNT_LIMIT, MAX_LEVEL } from './difficulty.ts';
 import { shuffle } from './rounds.ts';
-import type { AgeGroup, Lang, Text } from './types.ts';
+import { olderMakers } from './questions-older.ts';
+import { isOlder, type AgeGroup, type Lang, type OlderAge, type Text, type YoungAge } from './types.ts';
 
 /** What a card shows: `=bo` is text, `3*apple` is a group of three, anything else is a drawing. */
 export type Face = string;
@@ -16,6 +17,9 @@ export interface Question {
   /** Said after the right answer. */
   tell?: Text;
 }
+/** a belongs to b like c belongs to the answer. */
+export interface Analogy { a: Text; b: Text; c: Text; answer: Text; wrong: Text[] }
+export interface WordQuestion { kind: 'same' | 'opposite' | 'gap' | 'spelling'; show: string; right: string; wrong: string[] }
 export interface QuizContent {
   /** Drawings that belong together; no drawing fits in two groups. */
   groups: Face[][];
@@ -27,6 +31,8 @@ export interface QuizContent {
   relations: { show: [Face, Face, Face]; answer: Face; others: [Face, Face]; ask: Text }[];
   syllables: Record<Lang, Record<Face, [string, string]>>;
   opposites: Record<Lang, [string, string][]>;
+  /** Written questions for ages 7 to 15, each list from easy to hard. */
+  older: { analogies: Record<OlderAge, Analogy[]>; words: Record<OlderAge, Record<Lang, WordQuestion[]>> };
 }
 export type QuizKind = 'logic' | 'language' | 'math';
 
@@ -47,6 +53,7 @@ export function makeQuestions(kind: QuizKind, age: AgeGroup, level: number, lang
     const cards = shuffle([right, ...wrong].map((face, i) => ({ face, i })), rand);
     return { ...rest, options: cards.map((x) => x.face), answer: cards.findIndex((x) => x.i === 0) };
   };
+  const young: YoungAge = isOlder(age) ? '5-6' : age;
   const extra = l === MAX_LEVEL ? 3 : 2; // wrong answers
 
   const same = () => {
@@ -121,7 +128,7 @@ export function makeQuestions(kind: QuizKind, age: AgeGroup, level: number, lang
     return make(`${right}*${thing}`, [`${wrong}*${thing}`], { show: [], ask: less ? t('Mana yang lebih sedikit?', 'Which one has fewer?') : t('Mana yang lebih banyak?', 'Which one has more?'), hint: t('Ayo hitung keduanya!', "Let's count both!"), tell: less ? t(`${few} lebih sedikit dari ${many}!`, `${few} is fewer than ${many}!`) : t(`${many} lebih banyak dari ${few}!`, `${many} is more than ${few}!`) });
   };
   const missing = () => {
-    const max = COUNT_LIMIT[age][l - 1]!;
+    const max = COUNT_LIMIT[young][l - 1]!;
     const from = int(1, max - 3);
     const row = [from, from + 1, from + 2, from + 3];
     const gap = int(1, 3);
@@ -130,7 +137,7 @@ export function makeQuestions(kind: QuizKind, age: AgeGroup, level: number, lang
     return make(`=${n}`, wrong.map((x) => `=${x}`), { show: row.map((x, i) => (i === gap ? '=?' : `=${x}`)), ask: t('Angka berapa yang hilang?', 'Which number is missing?'), hint: t(`Ayo hitung dari ${from}!`, `Let's count from ${from}!`), tell: t(`${row.join(', ')}!`, `${row.join(', ')}!`) });
   };
   const sum = (minus: boolean) => () => {
-    const whole = int(2, COUNT_LIMIT[age][l - 1]!);
+    const whole = int(2, COUNT_LIMIT[young][l - 1]!);
     const part = int(1, whole - 1);
     const [a, b, n] = minus ? [whole, part, whole - part] : [part, whole - part, whole];
     const wrong = some([n - 2, n - 1, n + 1, n + 2].filter((x) => x >= 0), 2);
@@ -138,12 +145,12 @@ export function makeQuestions(kind: QuizKind, age: AgeGroup, level: number, lang
     return make(`=${n}`, wrong.map((x) => `=${x}`), { show: [`=${a}`, minus ? '=−' : '=+', `=${b}`, '==', '=?'], ask: t(`${a} ${id} ${b}, jadi berapa?`, `What is ${a} ${en} ${b}?`), hint: minus ? t(`Mulai dari ${a}, lalu hitung mundur ${b} kali.`, `Start at ${a} and count back ${b} times.`) : t(`Mulai dari ${a}, lalu hitung maju ${b} kali.`, `Start at ${a} and count on ${b} times.`), tell: t(`${a} ${id} ${b} jadi ${n}!`, `${a} ${en} ${b} is ${n}!`) });
   };
 
-  const kinds: Record<QuizKind, Record<AgeGroup, (() => Question)[]>> = {
+  const kinds: Record<QuizKind, Record<YoungAge, (() => Question)[]>> = {
     logic: { '3-4': [same, odd], '4-5': [pattern, pair], '5-6': [matrix, relation] },
     language: { '3-4': [hear], '4-5': [syllable], '5-6': [read, opposite] },
     math: { '3-4': [compare], '4-5': [missing, compare], '5-6': [sum(false), sum(true)] },
   };
-  const makers = kinds[kind][age];
+  const makers = isOlder(age) ? shuffle(olderMakers(kind, age, l, lang, c, { int, some, one, make }), rand) : kinds[kind][young];
   const seen = new Set<string>();
   return Array.from({ length: QUESTIONS }, (_, i) => {
     const next = makers[i % makers.length]!;

@@ -6,7 +6,7 @@ import { AgeGroup as DbAge } from './generated/enums.ts';
 import { ApiError, notFound, tooMany } from './http.ts';
 import { PrismaService, type Tx } from './prisma.service.ts';
 
-const ages = { '3-4': DbAge.AGE_3_4, '4-5': DbAge.AGE_4_5, '5-6': DbAge.AGE_5_6 } as const;
+const ages = { '3-4': DbAge.AGE_3_4, '4-5': DbAge.AGE_4_5, '5-6': DbAge.AGE_5_6, '7-9': DbAge.AGE_7_9, '10-12': DbAge.AGE_10_12, '13-15': DbAge.AGE_13_15 } as const;
 export const toDbAge = (a: AgeGroup) => ages[a];
 export const fromDbAge = (a: DbAge) => (Object.keys(ages) as AgeGroup[]).find((k) => ages[k] === a)!;
 

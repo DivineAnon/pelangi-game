@@ -1,5 +1,5 @@
 import { shapeNames, ui } from '@pelangi/content';
-import { makeShapeRounds, type ShapeRound } from '@pelangi/game-core';
+import { isOlder, makeShapeRounds, type ShapeRound } from '@pelangi/game-core';
 import type Phaser from 'phaser';
 import { sfx, speak } from '@/services/audio';
 import { GameScene, run, say, type Box, type Move } from './GameScene';
@@ -24,7 +24,7 @@ class ShapeScene extends GameScene {
     this.list = makeShapeRounds(ctx.age, ctx.level);
     for (const s of new Set(this.list.flatMap((r) => [...r.holes, ...r.pieces, ...r.pattern]))) {
       // The oldest children match by outline alone, so every shape has the same colour.
-      this.art[s] = `shape:${s}:${ctx.age === '5-6' ? '#75A8F7' : COLOR[s]}`;
+      this.art[s] = `shape:${s}:${ctx.age === '5-6' || isOlder(ctx.age) ? '#75A8F7' : COLOR[s]}`;
       this.art[`${s}-hole`] = `shape:${s}:#CDBBE9`;
     }
     this.art['any-hole'] = 'shape:square:#E6DCF5';
@@ -40,7 +40,7 @@ class ShapeScene extends GameScene {
       this.draggable(piece.art, (x, y) => this.drop(piece, x, y));
       return piece;
     });
-    this.ctx.say(pattern.length ? say('Bentuk apa berikutnya?', 'Which shape comes next?') : ui.shapeIntro);
+    this.ctx.say(pattern.length && holes.length > 1 ? say(`Lanjutkan polanya! Isi ${holes.length} tempat kosong.`, `Continue the pattern! Fill ${holes.length} empty places.`) : pattern.length ? say('Bentuk apa berikutnya?', 'Which shape comes next?') : ui.shapeIntro);
   }
 
   protected place({ x, y, w, h }: Box) {

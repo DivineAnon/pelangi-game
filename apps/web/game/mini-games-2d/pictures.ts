@@ -1,8 +1,20 @@
 const circle = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`;
 const SKY = 'M8 8H392V392H8Z';
 
+/** Rings of petals around the middle, for a steady hand. */
+const mandala = () => {
+  const at = (r: number, turn: number) => `${(200 + r * Math.sin(turn)).toFixed(1)} ${(200 - r * Math.cos(turn)).toFixed(1)}`;
+  const ring = (n: number, from: number, to: number, wide: number, shift = 0) => Array.from({ length: n }, (_, i) => {
+    const a = ((i + shift) / n) * Math.PI * 2;
+    const middle = (from + to) / 2;
+    return `M${at(from, a)}Q${at(middle, a - wide)} ${at(to, a)}Q${at(middle, a + wide)} ${at(from, a)}Z`;
+  });
+  return [SKY, ...ring(8, 70, 188, 0.62, 0.5), ...ring(8, 50, 150, 0.6), circle(200, 200, 62), ...ring(6, 16, 60, 0.75), circle(200, 200, 18)];
+};
+
 /** Areas from back to front on a 400 by 400 sheet; `extra` is drawn on top and cannot be coloured. */
 export const coloringPictures: Record<string, { areas: string[]; extra: string }> = {
+  mandala: { areas: mandala(), extra: '' },
   fish: {
     areas: [SKY, 'M8 340Q200 300 392 340V392H8Z', 'M282 200L374 106Q350 200 374 294Z', 'M146 122Q190 36 256 70L240 130Z', 'M160 280Q190 344 244 326L230 272Z',
       'M30 205Q110 84 240 112Q312 140 312 200Q312 262 240 290Q110 322 30 205Z', 'M144 104Q184 200 144 300Q172 306 194 300Q232 200 194 102Q170 98 144 104Z', circle(60, 70, 20), circle(330, 50, 15)],

@@ -1,5 +1,5 @@
 import { animalById, cardSets, things, ui } from '@pelangi/content';
-import { memoryPairs, shuffle } from '@pelangi/game-core';
+import { isOlder, memoryPairs, shuffle } from '@pelangi/game-core';
 import type Phaser from 'phaser';
 import { sfx, speak } from '@/services/audio';
 import { GameScene, run, type Box, type Move } from './GameScene';
@@ -10,6 +10,7 @@ interface Card { box: Phaser.GameObjects.Container; paint: Phaser.GameObjects.Gr
 class MemoryScene extends GameScene {
   art: Record<string, string>;
   private pairs: number;
+  private set: string[];
   private cards: Card[] = [];
   private first: Card | null = null;
   private mistakes = 0;
@@ -17,13 +18,17 @@ class MemoryScene extends GameScene {
 
   constructor(ctx: MiniGameContext) {
     super(ctx, 2);
-    const set = cardSets[ctx.theme]!;
-    this.pairs = Math.min(memoryPairs(ctx.age, ctx.level), set.length);
+    const own = cardSets[ctx.theme]!;
+    const wanted = memoryPairs(ctx.age, ctx.level);
+    // Big boards borrow cards from the other sets.
+    const more = isOlder(ctx.age) ? shuffle(Object.values(cardSets).flat().filter((id) => !own.includes(id))).slice(0, Math.max(0, wanted - own.length)) : [];
+    const set = this.set = [...own, ...more];
+    this.pairs = Math.min(wanted, set.length);
     this.art = Object.fromEntries(set.map((id) => [id, id]));
   }
 
   protected setup() {
-    const chosen = shuffle(cardSets[this.ctx.theme]!).slice(0, this.pairs);
+    const chosen = shuffle(this.set).slice(0, this.pairs);
     this.first = null;
     this.mistakes = 0;
     this.cards = shuffle([...chosen, ...chosen]).map((id) => {

@@ -1,5 +1,6 @@
 import type { QuizContent, Text } from '@pelangi/game-core';
 import { animals } from './looks.ts';
+import { olderQuiz } from './older.ts';
 import { things } from './things.ts';
 import { habitatNames } from './ui.ts';
 
@@ -14,6 +15,7 @@ const groups = [
 /** What the three quiz games ask about. */
 export const quizContent: QuizContent = {
   groups,
+  older: olderQuiz,
   words: [...groups.flat(), 'house', 'ball', 'book', 'hat', 'key', 'car', 'boat', 'kite', 'umbrella', 'egg', 'fish', 'pencil', 'balloon'],
   name: (face) => {
     const [kind, id] = face.split(':');

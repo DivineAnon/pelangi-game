@@ -1,5 +1,5 @@
 import { things, ui } from '@pelangi/content';
-import { shuffle } from '@pelangi/game-core';
+import { isOlder, shuffle, waterMargin } from '@pelangi/game-core';
 import type Phaser from 'phaser';
 import { sfx } from '@/services/audio';
 import { GameScene, run, say, type Box, type Move } from './GameScene';
@@ -16,6 +16,8 @@ class GardenScene extends GameScene {
   private water = 0;
   private pouring = false;
   private seconds: number;
+  /** From age 7: how far from the right amount is still fine. */
+  private margin: number | null;
   private ground!: Phaser.GameObjects.Graphics;
   private drops!: Phaser.GameObjects.Graphics;
   private pot!: Phaser.GameObjects.Image;
@@ -28,7 +30,8 @@ class GardenScene extends GameScene {
   constructor(ctx: MiniGameContext) {
     super(ctx, 3);
     this.list = shuffle(plants[ctx.theme]!);
-    this.seconds = 0.9 + ctx.level * 0.4;
+    this.margin = isOlder(ctx.age) ? waterMargin(ctx.age) : null;
+    this.seconds = this.margin ? 1.8 : 0.9 + ctx.level * 0.4;
     this.art = { seed: 'seed', can: 'can', sun: 'sun', pot: 'pot', sprout: 'sprout', ...Object.fromEntries(this.list.map((p) => [p, p])) };
   }
 
@@ -43,7 +46,7 @@ class GardenScene extends GameScene {
     this.drops = this.keep(this.add.graphics()).setDepth(20);
     this.sun = this.pic('sun').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.use(2, this.sun));
     this.can = this.pic('can').setInteractive({ useHandCursor: true }).on('pointerdown', () => { if (this.use(1, this.can)) this.pouring = true; });
-    this.input.on('pointerup', () => { this.pouring = false; });
+    this.input.on('pointerup', () => { if (this.pouring) this.lift(); });
     this.seed = this.draggable(this.pic('seed'), (x, y) => {
       if (Math.abs(x - this.pot.x) > this.pot.displayWidth * 0.8 || Math.abs(y - this.pot.y) > this.pot.displayHeight) return false;
       this.seed.setVisible(false).disableInteractive();
@@ -63,7 +66,7 @@ class GardenScene extends GameScene {
   /** Any tool can be touched; only the one the plant needs works. */
   private use(step: number, tool: Phaser.GameObjects.Image) {
     if (this.busy) return false;
-    if (this.step !== step) { if (this.step < 3) this.oops(tool, steps[this.step]!); return false; }
+    if (this.step !== step) { if (this.step < 3) this.oops(tool, this.task(this.step)); return false; }
     if (step === 2) {
       sfx.bounce();
       this.sprout.setVisible(false);
@@ -74,18 +77,43 @@ class GardenScene extends GameScene {
     }
     return true;
   }
-  private next() { this.step++; this.ctx.say(steps[this.step]!); }
+  private next() { this.step++; this.ctx.say(this.task(this.step)); }
+  private task(step: number) { return step === 1 && this.margin ? say('Tahan penyiram, lalu lepas saat air sampai di garis hijau!', 'Hold the can, and let go when the water reaches the green zone!') : steps[step]!; }
+
+  /** Older children decide when it is enough: too little can be topped up, too much starts again. */
+  private lift() {
+    this.pouring = false;
+    if (!this.margin || this.step !== 1) return;
+    const share = this.water / this.seconds;
+    if (share > 1 + this.margin) {
+      this.oops(this.can, say('Terlalu banyak air! Akarnya bisa busuk. Coba lagi.', 'Too much water! The roots could rot. Try again.'));
+      this.water = 0;
+      this.grow();
+    } else if (share >= 1 - this.margin) { sfx.pick(); this.next(); }
+  }
+  private gauge(margin: number) {
+    const { x, y, displayWidth: w } = this.pot;
+    const [left, wide, tall] = [x - w * 1.05, w * 0.22, w * 1.5];
+    const base = y + w * 0.4;
+    const full = 1.5; // the bar ends at one and a half times the right amount
+    const high = (share: number) => (tall * Math.min(share, full)) / full;
+    this.drops.fillStyle(0xffffff).fillRoundedRect(left - 6, base - tall - 6, wide + 12, tall + 12, 10)
+      .fillStyle(0x5cc9b0).fillRect(left, base - high(1 + margin), wide, high(1 + margin) - high(1 - margin))
+      .fillStyle(0x4a78c4).fillRect(left + wide * 0.25, base - high(this.water / this.seconds), wide * 0.5, high(this.water / this.seconds));
+  }
 
   update(time: number) {
     super.update(time);
     if (!this.drops) return;
     this.drops.clear();
+    if (this.margin && this.step === 1) this.gauge(this.margin);
     if (!this.pouring || this.step !== 1) { this.can.setPosition(this.canHome.x, this.canHome.y).setAngle(0); return; }
     const { x, y, displayWidth: w } = this.pot;
     this.can.setPosition(x + w * 0.72, y - w * 1.05).setAngle(-18);
     for (let i = 0; i < 6; i++) this.drops.fillStyle(0x75a8f7).fillCircle(x - w * 0.12 + (i % 3) * w * 0.12, y - w * 0.95 + (((time / 500 + i / 6) % 1) * w * 0.7), w * 0.035);
     this.water += this.game.loop.delta / 1000;
     this.grow();
+    if (this.margin) { if (this.water >= this.seconds * 1.5) this.lift(); return; }
     if (this.water >= this.seconds) { this.pouring = false; sfx.pick(); this.next(); }
   }
   private canHome = { x: 0, y: 0 };
@@ -112,7 +140,7 @@ class GardenScene extends GameScene {
 
   protected nextMove(): Move {
     if (this.step === 0) return { x: this.seed.x, y: this.seed.y, toX: this.pot.x, toY: this.pot.y };
-    if (this.step === 1) return { ...this.canHome, hold: this.seconds + 0.5 };
+    if (this.step === 1) return { ...this.canHome, hold: this.margin ? Math.max(0, this.seconds - this.water) : this.seconds + 0.5 };
     if (this.step === 2) return { x: this.sun.x, y: this.sun.y };
     return { x: this.plant.x, y: this.plant.y - this.plant.displayHeight * 0.5 };
   }

@@ -1,4 +1,5 @@
 import { ui } from '@pelangi/content';
+import { echoNotes, isOlder, shuffle } from '@pelangi/game-core';
 import type Phaser from 'phaser';
 import { playNote, sfx, type Instrument } from '@/services/audio';
 import { GameScene, run, say, type Box, type Move } from './GameScene';
@@ -24,10 +25,13 @@ class MusicScene extends GameScene {
   private instrument: Instrument = 'drum';
   private step = 0;
   private others = 0;
+  /** From age 7 the song is played once and then remembered; this is the note being played. */
+  private shown: number | null = null;
 
   constructor(ctx: MiniGameContext) {
     super(ctx, 3);
-    this.phrases = tunes[({ '3-4': 0, '4-5': 1, '5-6': 2 }[ctx.age] + ctx.level - 1) % 3]!;
+    const { age } = ctx;
+    this.phrases = isOlder(age) ? shuffle(tunes)[0]!.map((p) => p.slice(0, echoNotes(age, ctx.level))) : tunes[({ '3-4': 0, '4-5': 1, '5-6': 2 }[age] + ctx.level - 1) % 3]!;
   }
   private get phrase() { return this.phrases[this.round]!; }
 
@@ -47,8 +51,20 @@ class MusicScene extends GameScene {
       box.on('pointerdown', () => { if (this.busy) return; this.instrument = id; playNote(C, id); this.paintTabs(); });
       return { id, paint, box };
     });
-    this.ctx.say(ui.musicIntro);
-    this.time.delayedCall(460, () => this.glow());
+    this.ctx.say(isOlder(this.ctx.age) ? say('Dengarkan, lalu ulangi nadanya!', 'Listen, then play it back!') : ui.musicIntro);
+    this.time.delayedCall(460, () => (isOlder(this.ctx.age) ? this.demo() : this.glow()));
+  }
+
+  /** Plays the phrase; the child waits, then repeats it from the start. */
+  private demo() {
+    this.busy = true;
+    this.step = 0;
+    const notes = this.phrase;
+    notes.forEach((midi, i) => {
+      this.time.delayedCall(700 + i * 520, () => { this.shown = midi; playNote(midi, this.instrument); this.glow(); });
+      this.time.delayedCall(700 + i * 520 + 400, () => { this.shown = null; this.glow(); });
+    });
+    this.time.delayedCall(700 + notes.length * 520, () => { this.busy = false; this.glow(); });
   }
 
   protected place({ x, y, w, h }: Box) {
@@ -78,8 +94,9 @@ class MusicScene extends GameScene {
     const next = this.phrase[this.step];
     for (const b of this.bars) {
       const [w, h] = [b.box.width, b.box.height];
-      const lit = b.midi === next && !this.busy;
-      b.paint.clear().fillStyle(b.color, lit || this.busy ? 1 : 0.62).fillRoundedRect(-w / 2, -h / 2, w, h, w * 0.24);
+      const older = isOlder(this.ctx.age);
+      const lit = older ? b.midi === this.shown : b.midi === next && !this.busy;
+      b.paint.clear().fillStyle(b.color, lit || (older ? this.shown === null : this.busy) ? 1 : 0.62).fillRoundedRect(-w / 2, -h / 2, w, h, w * 0.24);
       b.paint.fillStyle(0xffffff, 0.8).fillCircle(0, -h / 2 + w * 0.22, w * 0.08).fillCircle(0, h / 2 - w * 0.22, w * 0.08);
       if (lit) b.paint.lineStyle(w * 0.1, 0xffffff).strokeRoundedRect(-w / 2, -h / 2, w, h, w * 0.24).fillStyle(0xffffff).fillCircle(0, 0, w * 0.24).fillStyle(b.color).fillCircle(0, 0, w * 0.14);
     }
@@ -91,6 +108,11 @@ class MusicScene extends GameScene {
     this.tweens.killTweensOf(bar.box);
     bar.box.setScale(1);
     this.tweens.add({ targets: bar.box, scaleY: 0.94, duration: 70, yoyo: true });
+    if (bar.midi !== this.phrase[this.step] && isOlder(this.ctx.age)) {
+      this.oops(undefined, say('Hampir! Dengarkan lagi, ya.', 'Almost! Listen once more.'));
+      this.demo();
+      return;
+    }
     if (bar.midi !== this.phrase[this.step]) { if (++this.others > 4) this.missed = true; return; }
     this.step++;
     if (this.step < this.phrase.length) return this.glow();
