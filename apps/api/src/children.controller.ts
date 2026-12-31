@@ -6,11 +6,11 @@ import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Is
 import { randomUUID } from 'node:crypto';
 import { AllowDevice, ParentId } from './auth.guard.ts';
 import { ContentService } from './content.service.ts';
-import { ApiError, notFound } from './http.ts';
+import { ApiError, notFound, TEXT, tooMany } from './http.ts';
 import { PrismaService } from './prisma.service.ts';
-import { ProgressService } from './progress.service.ts';
+import { DAY, ProgressService } from './progress.service.ts';
 
-const MAX_CHILDREN = 10;
+const MAX_OPEN_SESSIONS = 200; // per child in a day
 const AGES = ['3-4', '4-5', '5-6'];
 const AVATARS = avatars.map((a) => a.id);
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
@@ -18,13 +18,13 @@ const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? val
 class NewChildDto {
   /** The id the device already uses, so its history can follow. */
   @IsOptional() @IsUUID() id?: string;
-  @IsOptional() @Transform(trim) @IsString() @MaxLength(50) nickname?: string | null;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(50) @Matches(TEXT) nickname?: string | null;
   @IsIn(AGES) ageGroup: AgeGroup;
   @IsIn(AVATARS) avatarId: string;
   @IsIn(['id', 'en']) lang: Lang;
 }
 class ChangeChildDto {
-  @ValidateIf((_, v) => v !== undefined && v !== null) @Transform(trim) @IsString() @MaxLength(50) nickname?: string | null;
+  @ValidateIf((_, v) => v !== undefined && v !== null) @Transform(trim) @IsString() @MaxLength(50) @Matches(TEXT) nickname?: string | null;
   @ValidateIf((_, v) => v !== undefined) @IsIn(AGES) ageGroup?: AgeGroup;
   @ValidateIf((_, v) => v !== undefined) @IsIn(AVATARS) avatarId?: string;
   @ValidateIf((_, v) => v !== undefined) @IsIn(['id', 'en']) lang?: Lang;
@@ -65,7 +65,6 @@ export class ChildrenController {
       if (old.parentId !== parentId) throw new ApiError(409, 'child_exists', 'This profile id is in use');
       return this.view(old); // sent twice because the first answer got lost
     }
-    if (await db.child.count({ where: { parentId } }) >= MAX_CHILDREN) throw new ApiError(409, 'too_many_children', `At most ${MAX_CHILDREN} children`);
     return this.view(await this.progress.create(parentId, dto));
   }
 
@@ -114,6 +113,8 @@ export class SessionsController {
     const miniGameId = this.content.games.id.get(dto.game);
     const questId = dto.quest === undefined ? null : this.content.quests.id.get(dto.quest);
     if (!miniGameId || questId === undefined) throw notFound();
+    const open = await this.prisma.db.gameSession.count({ where: { childId: dto.childId, completed: false, startedAt: { gte: new Date(Date.now() - DAY) } } });
+    if (open >= MAX_OPEN_SESSIONS) throw tooMany();
     const { id, startedAt } = await this.prisma.db.gameSession.create({ data: { childId: dto.childId, eventId: randomUUID(), miniGameId, questId } });
     return { id, startedAt };
   }

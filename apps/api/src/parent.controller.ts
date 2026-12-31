@@ -4,11 +4,11 @@ import { Throttle } from '@nestjs/throttler';
 import { categoryNames, categoryOf } from '@pelangi/content';
 import { buildReport } from '@pelangi/game-core';
 import { Transform, Type } from 'class-transformer';
-import { Equals, IsEmail, IsInt, IsOptional, IsString, Length, Max, MaxLength, Min, ValidateIf } from 'class-validator';
+import { Equals, IsEmail, IsInt, IsOptional, IsString, Length, Matches, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import { ParentId, Public, type Claims } from './auth.guard.ts';
 import { ContentService } from './content.service.ts';
-import { ApiError } from './http.ts';
+import { ApiError, TEXT } from './http.ts';
 import { checkPassword, hashPassword } from './passwords.ts';
 import { PrismaService } from './prisma.service.ts';
 import { ProgressService } from './progress.service.ts';
@@ -21,12 +21,12 @@ class LoginDto {
 }
 class RegisterDto extends LoginDto {
   @IsString() @Length(10, 200) declare password: string;
-  @IsOptional() @Transform(trim) @IsString() @MaxLength(100) displayName?: string;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(100) @Matches(TEXT) displayName?: string;
   /** The parent agreed to the processing of their child's data. */
   @Equals(true) consent: true;
-  @IsString() @Length(1, 20) consentVersion: string;
+  @IsString() @Length(1, 20) @Matches(TEXT) consentVersion: string;
 }
-class ParentDto { @ValidateIf((_, v) => v !== null) @Transform(trim) @IsString() @MaxLength(100) displayName: string | null; }
+class ParentDto { @ValidateIf((_, v) => v !== null) @Transform(trim) @IsString() @MaxLength(100) @Matches(TEXT) displayName: string | null; }
 class PasswordDto { @IsString() @Length(1, 200) password: string; }
 class NewPasswordDto extends PasswordDto { @IsString() @Length(10, 200) newPassword: string; }
 class ControlsDto { @ValidateIf((_, v) => v !== null) @IsInt() @Min(5) @Max(600) dailyMinutes: number | null; }
