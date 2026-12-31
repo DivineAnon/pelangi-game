@@ -3,7 +3,7 @@ import type { AgeGroup } from './types.ts';
 export const MAX_LEVEL = 3;
 
 /** Highest number per level. Each age group ends at the range set in the PRD (5, 10, 20). */
-const COUNT_LIMIT: Record<AgeGroup, [number, number, number]> = {
+export const COUNT_LIMIT: Record<AgeGroup, [number, number, number]> = {
   '3-4': [3, 4, 5],
   '4-5': [5, 8, 10],
   '5-6': [10, 15, 20],

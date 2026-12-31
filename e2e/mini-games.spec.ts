@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { newChild, playGame, shot, watchErrors } from './helpers';
 
-const names = ['Ayo Menghitung', 'Cocokkan Bentuk', 'Petualangan Huruf', 'Suara Hewan', 'Kartu Kembar', 'Dunia Mewarnai', 'Petualangan Puzzle', 'Taman Musik', 'Di Mana Rumahku?', 'Kebun Kecil'];
+const names = ['Ayo Menghitung', 'Cocokkan Bentuk', 'Petualangan Huruf', 'Suara Hewan', 'Kartu Kembar', 'Dunia Mewarnai', 'Petualangan Puzzle', 'Taman Musik', 'Di Mana Rumahku?', 'Kebun Kecil', 'Asah Otak', 'Bahasa', 'Matematika'];
 const age: Record<string, string> = { desktop: '5-6', phone: '3-4', 'phone-landscape': '4-5' };
 
 for (const [i, name] of names.entries()) test(`mini-game ${name}`, async ({ page }) => {

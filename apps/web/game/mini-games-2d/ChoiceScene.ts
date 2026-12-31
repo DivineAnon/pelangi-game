@@ -20,6 +20,8 @@ export abstract class ChoiceScene extends GameScene {
   protected abstract ask(): void;
   protected abstract placeQuestion(box: Box): void;
   protected pictures = false;
+  /** No board: the answers are the question and fill the screen. */
+  protected bare = false;
   protected right(_i: number): Text | undefined { return undefined; }
   protected wrong(i: number) { this.oops(this.choices[i]!.box); }
 
@@ -43,14 +45,15 @@ export abstract class ChoiceScene extends GameScene {
 
   protected place(box: Box) {
     const n = this.choices.length;
-    const bh = Math.min(box.h * this.share, (box.w / n) * (this.pictures ? 0.92 : 0.8));
-    const bw = Math.min((box.w / n) * 0.9, bh * (this.pictures ? 1 : 1.35));
+    const cards = this.bare ? this.grid(n, box) : null;
+    const bh = cards ? cards.size * 0.88 : Math.min(box.h * this.share, (box.w / n) * (this.pictures ? 0.92 : 0.8));
+    const bw = cards ? bh : Math.min((box.w / n) * 0.9, bh * (this.pictures ? 1 : 1.35));
     const q: Box = { ...box, h: box.h - bh - this.unit * 0.06 };
-    this.panel(this.board, q, ...this.boardColors);
-    this.placeQuestion(q);
+    if (!cards) { this.panel(this.board, q, ...this.boardColors); this.placeQuestion(q); }
     this.choices.forEach((c, i) => {
-      c.box.setPosition(box.x + box.w / 2 + (i - (n - 1) / 2) * Math.min(box.w / n, bw * 1.25), box.y + box.h - bh * 0.56).setSize(bw, bh).setScale(1).setInteractive({ useHandCursor: true });
-      if ('setFontSize' in c.face) c.face.setFontSize(bh * 0.66); else c.face.setDisplaySize(bh * 0.8, bh * 0.8);
+      const at = cards?.spots[i] ?? { x: box.x + box.w / 2 + (i - (n - 1) / 2) * Math.min(box.w / n, bw * 1.25), y: box.y + box.h - bh * 0.56 };
+      c.box.setPosition(at.x, at.y).setSize(bw, bh).setScale(1).setInteractive({ useHandCursor: true });
+      if ('setFontSize' in c.face) this.fit(c.face, bh * 0.66, bw * 0.88); else c.face.setDisplaySize(bh * 0.8, bh * 0.8);
       this.paint(i);
     });
   }

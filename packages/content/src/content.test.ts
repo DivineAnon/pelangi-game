@@ -1,6 +1,6 @@
-import { applyEvent, BODY_RADIUS, newProfile, type GameEvent } from '@pelangi/game-core';
+import { applyEvent, BODY_RADIUS, makeQuestions, newProfile, type AgeGroup, type GameEvent, type Lang, type QuizKind } from '@pelangi/game-core';
 import { describe, expect, it } from 'vitest';
-import { allQuests, animalById, avatars, badges, cardSets, catalog, earnedBadges, games, isUnlocked, puzzlePictures, things, worldObstacles, worlds } from './index.ts';
+import { allQuests, animalById, avatars, badges, cardSets, catalog, earnedBadges, games, isUnlocked, puzzlePictures, quizContent, things, worldObstacles, worlds } from './index.ts';
 
 const known = (art: string) => (art.startsWith('animal:') ? animalById.has(art.slice(7)) : art in things);
 
@@ -23,11 +23,11 @@ describe.each(worlds)('world $id', (world) => {
 
 it('reaches the MVP content targets', () => {
   expect(worlds).toHaveLength(6);
-  expect(games).toHaveLength(10);
+  expect(games).toHaveLength(13);
   expect(avatars.length).toBeGreaterThanOrEqual(5);
   expect(worlds.flatMap((w) => w.npcs).length).toBeGreaterThanOrEqual(12);
   expect(allQuests.length).toBeGreaterThanOrEqual(30);
-  expect(new Set(allQuests.map((q) => q.miniGame.code)).size).toBe(10); // every game is part of the adventure
+  expect(new Set(allQuests.map((q) => q.miniGame.code)).size).toBe(10); // the other three are only in the list of games
 });
 
 it('has no duplicate ids, stickers or animals', () => {
@@ -55,4 +55,34 @@ it('opens every world and earns every badge by playing all quests', () => {
   });
   go({ type: 'accessory-bought', accessory: 'crown-hat' });
   expect(earnedBadges(p)).toHaveLength(badges.length);
+});
+
+const kinds: QuizKind[] = ['logic', 'language', 'math'];
+const plays = kinds.flatMap((kind) => (['3-4', '4-5', '5-6'] as AgeGroup[]).flatMap((age) => [1, 2, 3].flatMap((level) => (['id', 'en'] as Lang[]).map((lang) => ({ kind, age, level, lang })))));
+const drawn = (face: string) => face.startsWith('=') || /^(ear|(\d+\*)?shape:.+|habitat:(farm|forest|sea|ice))$/.test(face) || known(face.replace(/^\d+\*/, ''));
+
+it.each(plays)('$kind questions for $age level $level in $lang have one right answer', ({ kind, age, level, lang }) => {
+  for (let i = 0; i < 100; i++) {
+    const list = makeQuestions(kind, age, level, lang, quizContent);
+    expect(list).toHaveLength(5);
+    expect(new Set(list.map((q) => JSON.stringify([q.show, q.options[q.answer]]))).size).toBe(5); // no question twice
+    for (const { ask, show, options, answer } of list) {
+      const right = options[answer]!;
+      for (const face of [...show, ...options]) expect(drawn(face), face).toBe(true);
+      expect(options.filter((o) => o === right), JSON.stringify(options)).toHaveLength(1);
+      expect(ask.id + ask.en).not.toContain('undefined');
+      const n = (face: string) => Number(face.replace('=', '').split('*')[0]);
+      if (/^\d+\*/.test(right) && !show.length) {
+        const counts = options.map(n);
+        expect(n(right)).toBe(ask.id.includes('banyak') ? Math.max(...counts) : Math.min(...counts));
+        expect(Math.max(...counts)).toBeLessThanOrEqual(age === '3-4' ? 5 : 10);
+      }
+      if (show[3] === '==') {
+        expect(show[1] === '=+' ? n(show[0]!) + n(show[2]!) : n(show[0]!) - n(show[2]!)).toBe(n(right));
+        expect(Math.max(n(show[0]!), n(right))).toBeLessThanOrEqual(20);
+      }
+      if (ask.id === 'Angka berapa yang hilang?') show.map((f) => (f === '=?' ? n(right) : n(f))).forEach((x, j, row) => expect(x).toBe(row[0]! + j));
+      if (ask.id === 'Apa berikutnya?') { const row = [...show.slice(0, -1), right]; expect([2, 3].some((step) => row.every((s, j) => j < step || s === row[j - step]))).toBe(true); }
+    }
+  }
 });
