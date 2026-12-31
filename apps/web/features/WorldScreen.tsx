@@ -112,8 +112,9 @@ export default function WorldScreen({ world, profile, onLeave }: { world: WorldD
       <div className="safe pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 *:pointer-events-auto">
         <ToyButton round label={ui.map[lang]} onClick={onLeave}><MapIcon /></ToyButton>
         {active && active.spots.length > 0 && (
-          <div role="status" aria-label={`${active.title[lang]}: ${found.length} / ${active.spots.length} ${ui.found[lang]}`} className="flex gap-1 rounded-full bg-white px-4 py-1.5">
-            {active.spots.map((_, i) => <Art key={`${i}-${i < found.length}`} svg={artSvg(active.item)} className={`size-11 ${i < found.length ? 'pop-in' : 'opacity-20 brightness-0'}`} />)}
+          <div role="status" aria-label={`${active.title[lang]}: ${found.length} / ${active.spots.length} ${ui.found[lang]}`} className="grid min-w-0 gap-1 rounded-[1.75rem] bg-white px-3 py-1.5 sm:px-4"
+            style={{ gridTemplateColumns: `repeat(${active.spots.length > 5 ? Math.ceil(active.spots.length / 2) : active.spots.length}, minmax(0, 2.75rem))` }}>
+            {active.spots.map((_, i) => <Art key={`${i}-${i < found.length}`} svg={artSvg(active.item)} className={`aspect-square w-full ${i < found.length ? 'pop-in' : 'opacity-20 brightness-0'}`} />)}
           </div>
         )}
         <ToyButton round label={(profile.sound ? ui.soundOff : ui.soundOn)[lang]} onClick={() => dispatch({ type: 'settings', changes: { sound: !profile.sound } })}>
@@ -124,7 +125,9 @@ export default function WorldScreen({ world, profile, onLeave }: { world: WorldD
       {free && (
         <div className="safe pointer-events-none absolute inset-x-0 bottom-0 flex min-h-44 items-end justify-between *:pointer-events-auto">
           <Joystick stick={stick} />
-          {near && questOf(near) && <ToyButton tone="sunny" label={ui.talk[lang]} className="pop-in ml-auto min-h-20! text-3xl!" onClick={() => startTalk(near)}><TalkIcon />{ui.talk[lang]}</ToyButton>}
+          {near && questOf(near) && <ToyButton tone="sunny" label={ui.talk[lang]} className="pop-in ml-auto min-h-20! text-3xl! max-sm:flex-col max-sm:gap-1! max-sm:px-5! max-sm:py-2!" onClick={() => startTalk(near)}
+            // Browsers send no click for a second finger, and the first one is often still on the joystick.
+            onPointerUp={(e) => { if (!e.isPrimary) startTalk(near); }}><TalkIcon />{ui.talk[lang]}</ToyButton>}
         </div>
       )}
 
