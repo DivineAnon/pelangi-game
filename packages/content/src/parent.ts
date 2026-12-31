@@ -67,11 +67,11 @@ export const apiErrors: Record<string, Text> = {
 };
 
 /** Stored with the parent's consent. Change it whenever the policy below changes. */
-export const POLICY_VERSION = '2026-12-30';
+export const POLICY_VERSION = '2026-12-31';
 export const policy: { title: Text; text: Text }[] = [
   { title: t('Yang kami simpan', 'What we keep'), text: t(
-    'Kelompok umur, karakter, nama panggilan bila Anda mengisinya, pengaturan, dan kegiatan bermain: permainan yang selesai, misi, hadiah, dan lama bermain per hari. Kami tidak meminta nama lengkap, tanggal lahir, foto, atau lokasi anak.',
-    "Age group, character, a nickname if you enter one, settings, and play activity: finished games, quests, rewards and time played per day. We never ask for your child's full name, birthday, photos or location.") },
+    'Kelompok umur, karakter, nama panggilan bila Anda mengisinya, pengaturan, dan kegiatan bermain: permainan yang selesai, kata bahasa Inggris yang perlu diulang, misi, hadiah, dan lama bermain per hari. Kami tidak meminta nama lengkap, tanggal lahir, foto, atau lokasi anak.',
+    "Age group, character, a nickname if you enter one, settings, and play activity: finished games, English words to practise again, quests, rewards and time played per day. We never ask for your child's full name, birthday, photos or location.") },
   { title: t('Di mana disimpan', 'Where it is kept'), text: t(
     'Tanpa akun, semuanya hanya ada di perangkat ini. Dengan akun, data yang sama disimpan juga di server kami bersama email Anda dan kata sandi yang sudah diacak.',
     'Without an account, everything stays on this device. With an account, the same data is also kept on our server with your email and a scrambled form of your password.') },

@@ -1,5 +1,7 @@
 export type Lang = 'id' | 'en';
 export type Text = Record<Lang, string>;
+/** `english` is read by an English voice after the sentence itself. */
+export interface Spoken extends Text { english?: string }
 export type YoungAge = '3-4' | '4-5' | '5-6';
 export type OlderAge = '7-9' | '10-12' | '13-15';
 export type AgeGroup = YoungAge | OlderAge;
@@ -41,6 +43,8 @@ export interface GameSession {
   /** Rounds solved on the first try. Used for difficulty and parent reports, never shown to the child. */
   score: number;
   rounds: number;
+  /** What did not go well yet and comes back in the next play; only the English game fills it. */
+  missed?: string[];
 }
 
 /** Everything a child or parent can choose. The newest choice wins, per field. */

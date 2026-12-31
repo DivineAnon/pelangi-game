@@ -1,21 +1,21 @@
 import { COUNT_LIMIT, MAX_LEVEL } from './difficulty.ts';
 import { shuffle } from './rounds.ts';
 import { olderMakers } from './questions-older.ts';
-import { isOlder, type AgeGroup, type Lang, type OlderAge, type Text, type YoungAge } from './types.ts';
+import { isOlder, type AgeGroup, type Lang, type OlderAge, type Spoken, type Text, type YoungAge } from './types.ts';
 
 /** What a card shows: `=bo` is text, `3*apple` is a group of three, anything else is a drawing. */
 export type Face = string;
 export interface Question {
-  ask: Text;
+  ask: Spoken;
   /** Cards on the board, `=?` for the empty place. Without any, the answers fill the screen. */
   show: Face[];
   /** Cards per row; one row when left out. */
   cols?: number;
   options: Face[];
   answer: number;
-  hint: Text;
+  hint: Spoken;
   /** Said after the right answer. */
-  tell?: Text;
+  tell?: Spoken;
 }
 /** a belongs to b like c belongs to the answer. */
 export interface Analogy { a: Text; b: Text; c: Text; answer: Text; wrong: Text[] }

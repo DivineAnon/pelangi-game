@@ -1,6 +1,6 @@
-import { AGES, applyEvent, BODY_RADIUS, isOlder, makeQuestions, newProfile, type GameEvent, type Lang, type QuizKind } from '@pelangi/game-core';
+import { AGES, applyEvent, BODY_RADIUS, isOlder, makeEnglish, makeQuestions, newProfile, stillMissed, type GameEvent, type Lang, type QuizKind } from '@pelangi/game-core';
 import { describe, expect, it } from 'vitest';
-import { allQuests, animalById, animalClues, animals, avatars, badges, cardSets, catalog, earnedBadges, games, habitatClues, isUnlocked, puzzlePictures, quizContent, things, worldObstacles, worlds } from './index.ts';
+import { allQuests, animalById, animalClues, animals, avatars, badges, cardSets, catalog, earnedBadges, englishContent, games, habitatClues, isUnlocked, puzzlePictures, quizContent, things, worldObstacles, worlds } from './index.ts';
 
 const known = (art: string) => (art.startsWith('animal:') ? animalById.has(art.slice(7)) : art in things);
 
@@ -23,11 +23,11 @@ describe.each(worlds)('world $id', (world) => {
 
 it('reaches the MVP content targets', () => {
   expect(worlds).toHaveLength(6);
-  expect(games).toHaveLength(13);
+  expect(games).toHaveLength(14);
   expect(avatars.length).toBeGreaterThanOrEqual(5);
   expect(worlds.flatMap((w) => w.npcs).length).toBeGreaterThanOrEqual(12);
   expect(allQuests.length).toBeGreaterThanOrEqual(30);
-  expect(new Set(allQuests.map((q) => q.miniGame.code)).size).toBe(10); // the other three are only in the list of games
+  expect(new Set(allQuests.map((q) => q.miniGame.code)).size).toBe(10); // the other four are only in the list of games
 });
 
 it('has no duplicate ids, stickers or animals', () => {
@@ -111,4 +111,47 @@ it.each(plays)('$kind questions for $age level $level in $lang have one right an
       if (ask.id === 'Apa berikutnya?') { const row = [...show.slice(0, -1), right]; expect([2, 3].some((step) => row.every((s, j) => j < step || s === row[j - step]))).toBe(true); }
     }
   }
+});
+
+describe('English', () => {
+  const words = Object.values(englishContent.words).flat();
+  const topics = Object.values(englishContent.topics).flat();
+
+  it('has clear ids, drawings and answers', () => {
+    const ids = [...words, ...topics].map((x) => x.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(id).toMatch(/^[a-z0-9-]{1,50}$/); // what the server accepts
+    for (const w of words) { expect(drawn(w.face), w.face).toBe(true); if (w.misspelled.length) expect(new Set([w.en, ...w.misspelled]).size, w.en).toBe(4); }
+    for (const q of topics.flatMap((x) => x.questions)) {
+      expect(new Set([q.right, ...q.wrong]).size, q.show).toBe(q.wrong.length + 1);
+      expect(q.wrong.length, q.show).toBeGreaterThanOrEqual(2);
+      for (const a of [q.right, ...q.wrong]) expect(a.length, a).toBeLessThanOrEqual(22); // fits on an answer card
+    }
+  });
+
+  const cases = AGES.flatMap((age) => [1, 2, 3].flatMap((level) => (['id', 'en'] as Lang[]).map((lang) => ({ age, level, lang }))));
+  it.each(cases)('teaches before it asks, for $age level $level in $lang', ({ age, level, lang }) => {
+    for (let i = 0; i < 100; i++) {
+      const list = makeEnglish(age, level, lang, englishContent);
+      const learned = list.filter((q) => q.learn).map((q) => q.item);
+      expect(new Set(learned).size).toBe(3);
+      expect(list.map((q) => !!q.learn)).toEqual([true, true, true, false, false, false, false, false]);
+      for (const q of list.slice(3)) {
+        expect(learned).toContain(q.item);
+        expect(new Set(q.options).size).toBe(q.options.length);
+        expect(q.options.length).toBeGreaterThanOrEqual(3);
+        for (const face of [...q.show, ...q.options]) expect(drawn(face), face).toBe(true);
+        if (age === '3-4') for (const face of q.options) if (face.includes('*')) expect(Number(face.split('*')[0])).toBeLessThanOrEqual(5);
+        if (isOlder(age)) expect(q.ask.english).toBeUndefined(); // would give the answer away
+      }
+    }
+  });
+
+  it('brings missed items back at any level, but never fills a play with them', () => {
+    for (let i = 0; i < 50; i++) {
+      const items = makeEnglish('3-4', 1, 'id', englishContent, ['octopus', 'umbrella', 'five', 'gone-word']).slice(0, 3).map((q) => q.item);
+      expect(items.filter((x) => ['octopus', 'umbrella', 'five'].includes(x))).toHaveLength(2);
+    }
+    expect(stillMissed(['octopus', 'ten', 'cat'], ['octopus', 'ten', 'dog'], ['ten', 'ten', 'dog'])).toEqual(['ten', 'dog', 'cat']);
+  });
 });

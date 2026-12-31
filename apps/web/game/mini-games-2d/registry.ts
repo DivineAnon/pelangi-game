@@ -1,5 +1,5 @@
 import type { Look } from '@pelangi/content';
-import type { AgeGroup, Lang, Text } from '@pelangi/game-core';
+import type { AgeGroup, Lang, Spoken } from '@pelangi/game-core';
 
 export interface MiniGameContext {
   age: AgeGroup;
@@ -11,9 +11,11 @@ export interface MiniGameContext {
   host: Look;
   /** Number of objects the child just collected in the quest, if any. */
   first?: number;
+  /** What the child missed in earlier plays of this game. */
+  review: string[];
   /** Shows the sentence on screen and reads it aloud. */
-  say: (text: Text) => void;
-  onDone: (result: { score: number; rounds: number }) => void;
+  say: (text: Spoken) => void;
+  onDone: (result: { score: number; rounds: number; missed?: string[] }) => void;
 }
 
 /** Draws into `parent` and returns a function that removes the game again. */
@@ -34,4 +36,5 @@ export const miniGames: Record<string, () => Promise<MiniGame>> = {
   'brain-teasers': () => import('./Quiz').then((m) => m.brainTeasers),
   language: () => import('./Quiz').then((m) => m.language),
   math: () => import('./Quiz').then((m) => m.math),
+  english: () => import('./Quiz').then((m) => m.english),
 };

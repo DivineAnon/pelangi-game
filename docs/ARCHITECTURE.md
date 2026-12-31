@@ -7,7 +7,7 @@
 | `packages/game-core` | Aturan main: misi, hadiah, tingkat kesulitan, gerak, bentuk data | Fungsi murni, tanpa browser, semua dites |
 | `packages/content` | Dunia, karakter, misi, teks Indonesia/Inggris | Hanya data |
 | `apps/web/game/adventure-3d` | Dunia 3D (React Three Fiber) | Menggambar `WorldDef` apa pun |
-| `apps/web/game/mini-games-2d` | Tiga belas mini-game (Phaser 3), dimuat saat dibuka | Satu berkas per game, didaftarkan di `registry.ts` |
+| `apps/web/game/mini-games-2d` | Empat belas mini-game (Phaser 3), dimuat saat dibuka | Satu berkas per game, didaftarkan di `registry.ts` |
 | `apps/web/features` | Layar aplikasi; `parent/` untuk orang tua | |
 | `apps/web/services` | Penyimpanan (IndexedDB), suara, API, sinkronisasi | |
 | `apps/web/scripts` | Service worker dan pembuatnya | Jalan otomatis setelah `next build` |
@@ -34,8 +34,9 @@ Untuk anak yang punya akun, kejadian yang sama dikirim ke server saat ada intern
 - **Laporan berisi seberapa sering anak mencoba**, dengan kata "Mulai mencoba", "Aktif", "Berkembang". Skor tidak ditampilkan.
 - **Mode tamu tidak meminta nama.** Progres tamu dipindah ke akun hanya bila orang tua menekan "Simpan ke akun".
 - **Gerbang orang tua adalah soal perkalian**, untuk mencegah anak masuk tanpa sengaja. Yang melindungi akun adalah kata sandi.
-- **Asah Otak bergaya tes IQ, tetapi tanpa angka IQ.** PRD melarang label untuk anak, dan angka tanpa uji baku akan menyesatkan orang tua. Asah Otak, Bahasa, dan Matematika hanya ada di menu Permainan, bukan di misi, dan tidak menjadi syarat lencana "semua permainan".
+- **Asah Otak bergaya tes IQ, tetapi tanpa angka IQ.** PRD melarang label untuk anak, dan angka tanpa uji baku akan menyesatkan orang tua. Asah Otak, Bahasa, Matematika, dan Belajar Inggris hanya ada di menu Permainan, bukan di misi, dan tidak menjadi syarat lencana "semua permainan".
 - **Soal ketiganya dibuat di `packages/game-core/src/questions.ts`** (jenis soal per kelompok umur dan tingkat); kata, pasangan, dan suku kata ada di `packages/content/src/questions.ts`. `Quiz.ts` hanya menampilkannya.
+- **Belajar Inggris mengajar dulu, baru menguji:** tiga kartu belajar, lalu lima soal tentang kartu itu saja (`game-core/src/english.ts`). Yang salah disimpan di sesi (`missed`) dan kembali di permainan berikutnya, paling banyak dua sekaligus. ID kata dan aturan di `content/src/english.ts` jangan diganti. Isinya perlu dibaca guru bahasa Inggris.
 - **Enam kelompok umur: 3–4, 4–5, 5–6, 7–9, 10–12, 13–15** (`AGES` di `types.ts`). Mulai umur 7 aturannya terpisah (`isOlder`): soal di `questions-older.ts`, teks soal dan fakta hewan di `packages/content/src/older.ts`. Isi teks itu perlu dibaca guru sebelum dipakai luas.
 - **Batas waktu layar** tidak memotong mini-game yang sedang dimainkan, dan tidak ada hitung mundur untuk anak.
 - **Cadangan cloud Android dimatikan** supaya data anak tidak ikut tersalin ke akun Google.

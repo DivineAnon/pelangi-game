@@ -5,6 +5,13 @@ import { GameScene, type Box, type Move } from './GameScene';
 const COLORS = [[0x75a8f7, 0x4a78c4], [0xffb84d, 0xd98a1c], [0xb58ae8, 0x855cba]] as const;
 interface Choice { box: Phaser.GameObjects.Container; paint: Phaser.GameObjects.Graphics; face: Phaser.GameObjects.Text | Phaser.GameObjects.Image }
 
+/** Two lines of about the same length. */
+function twoLines(text: string) {
+  const spaces = [...text.matchAll(/ /g)].map((m) => m.index);
+  const middle = spaces.sort((a, b) => Math.abs(a - text.length / 2) - Math.abs(b - text.length / 2))[0];
+  return middle === undefined ? text : `${text.slice(0, middle)}\n${text.slice(middle + 1)}`;
+}
+
 /** A question on a board with three big answers under it. */
 export abstract class ChoiceScene extends GameScene {
   protected choices: Choice[] = [];
@@ -36,7 +43,7 @@ export abstract class ChoiceScene extends GameScene {
     this.ask();
     this.choices = this.options().map((value, i) => {
       const paint = this.add.graphics();
-      const face = this.pictures ? this.add.image(0, 0, value) : this.text(value.length > 8 ? value.replace(' ', '\n') : value).setAlign('center');
+      const face = this.pictures ? this.add.image(0, 0, value) : this.text(value.length > 8 ? twoLines(value) : value).setAlign('center');
       const box = this.keep(this.add.container(0, 0, [paint, face]));
       box.on('pointerdown', () => this.choose(i));
       return { box, paint, face };
