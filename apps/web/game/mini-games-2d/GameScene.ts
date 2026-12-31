@@ -93,6 +93,11 @@ export abstract class GameScene extends Phaser.Scene {
   protected text(content: string, color = INK) {
     return this.add.text(0, 0, content, { fontFamily: this.font, fontSize: 96, fontStyle: '800', color }).setOrigin(0.5);
   }
+  /** As big as `size`, but never wider than `width`. */
+  protected fit(text: Phaser.GameObjects.Text, size: number, width: number) {
+    text.setFontSize(size);
+    if (text.width > width) text.setFontSize((size * width) / text.width);
+  }
   protected panel(g: Phaser.GameObjects.Graphics, { x, y, w, h }: Box, front: number, side: number) {
     const r = this.unit * 0.06;
     return g.clear().fillStyle(side).fillRoundedRect(x, y + 8, w, h, r).fillStyle(front).fillRoundedRect(x, y, w, h, r);
@@ -127,7 +132,7 @@ export abstract class GameScene extends Phaser.Scene {
     this.host.setPosition(wide ? left / 2 : w * 0.22, wide ? h * 0.62 : face * 0.52).setDisplaySize(face, face);
     this.hand.setDisplaySize(this.unit * 0.17, this.unit * 0.17);
     const n = this.pips.length;
-    const star = wide ? Math.min(face * 0.32, (left * 0.98) / n) : face * 0.44;
+    const star = wide ? Math.min(face * 0.32, (left * 0.98) / n) : Math.min(face * 0.44, (w * 0.52) / (n * 1.12));
     this.pips.forEach((s, i) => s.setDisplaySize(star, star).setPosition(wide ? left / 2 + (i - (n - 1) / 2) * star * 1.04 : w * 0.46 + i * star * 1.12, wide ? star * 1.1 : face * 0.52));
     this.tweens.killTweensOf(this.things.filter((o) => 'setPosition' in o));
     const top = wide ? h * 0.02 : face * 1.08;

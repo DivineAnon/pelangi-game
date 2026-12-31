@@ -31,4 +31,7 @@ export const miniGames: Record<string, () => Promise<MiniGame>> = {
   music: () => import('./Music').then((m) => m.music),
   'where-live': () => import('./WhereLive').then((m) => m.whereLive),
   garden: () => import('./Garden').then((m) => m.garden),
+  'brain-teasers': () => import('./Quiz').then((m) => m.brainTeasers),
+  language: () => import('./Quiz').then((m) => m.language),
+  math: () => import('./Quiz').then((m) => m.math),
 };

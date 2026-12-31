@@ -22,6 +22,7 @@ export function MiniGameHost({ game, host, profile, first, onDone, onExit }: {
     let gone = false;
     let remove: (() => void) | undefined;
     const startedAt = Date.now();
+    stage.current!.focus(); // otherwise Enter still presses the button that opened the game
     void (async () => {
       try {
         const start = await miniGames[code]!();
@@ -46,7 +47,7 @@ export function MiniGameHost({ game, host, profile, first, onDone, onExit }: {
         <ToyButton round label={ui.back[lang]} onClick={onExit}><BackIcon /></ToyButton>
         <p role="status" className="font-display text-xl leading-tight font-bold sm:text-3xl">{caption[lang]}</p>
       </div>
-      <div ref={stage} className="min-h-0 flex-1 touch-none overflow-hidden" />
+      <div ref={stage} tabIndex={-1} className="min-h-0 flex-1 touch-none overflow-hidden outline-none!" />
     </section>
   );
 }

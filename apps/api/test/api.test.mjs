@@ -42,7 +42,7 @@ const sync = (p, child, events, token = p.deviceToken) => call('POST', `/childre
 
 test('content is public and complete', async () => {
   const [worlds, quests, games, avatars] = await Promise.all(['/worlds', '/quests', '/mini-games', '/avatars'].map((p) => call('GET', p)));
-  assert.equal(worlds.data.length, 6); assert.equal(quests.data.length, 30); assert.equal(games.data.length, 10); assert.ok(avatars.data.length >= 5);
+  assert.equal(worlds.data.length, 6); assert.equal(quests.data.length, 30); assert.equal(games.data.length, 13); assert.ok(avatars.data.length >= 5);
   assert.deepEqual((await call('GET', `/worlds/${worlds.data[0].code}`)).data.levels.map((l) => l.quests.length), [2, 3]);
   assert.equal((await call('GET', '/worlds/nowhere')).status, 404);
   assert.equal(await db.contentAsset.count() > 60, true);

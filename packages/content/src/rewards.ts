@@ -24,7 +24,7 @@ export const badges: Badge[] = [
   { id: 'first-help', name: { id: 'Penolong baru', en: 'New helper' }, icon: 'carrot', earned: (p) => questsDone(p) >= 1 },
   { id: 'big-help', name: { id: 'Sahabat semua', en: "Everyone's friend" }, icon: 'cake', earned: (p) => questsDone(p) >= 10 },
   { id: 'star-collector', name: { id: 'Pengumpul bintang', en: 'Star collector' }, icon: 'star', earned: (p) => p.stars >= 30 },
-  { id: 'all-games', name: { id: 'Penjelajah permainan', en: 'Game explorer' }, icon: 'kite', earned: (p) => games.every((g) => p.levels[g.code]) },
+  { id: 'all-games', name: { id: 'Penjelajah permainan', en: 'Game explorer' }, icon: 'kite', earned: (p) => allQuests.every((q) => p.levels[q.miniGame.code]) },
   { id: 'animal-friend', name: { id: 'Sahabat hewan', en: 'Animal friend' }, icon: 'butterfly', earned: (p) => p.animals.length >= 6 },
   { id: 'dress-up', name: { id: 'Si gaya', en: 'Dressed up' }, icon: 'hat', earned: (p) => p.accessories.length >= 1 },
   ...worlds.map((w, i): Badge => ({

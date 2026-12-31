@@ -21,6 +21,10 @@ export const games: GameDef[] = [
   { code: 'music', name: { id: 'Taman Musik', en: 'Music Playground' }, category: 'creativity', icon: 'note', themes: ['bars'] },
   { code: 'where-live', name: { id: 'Di Mana Rumahku?', en: 'Where Do I Live?' }, category: 'nature', icon: 'house', themes: ['habitats'] },
   { code: 'garden', name: { id: 'Kebun Kecil', en: 'Little Garden' }, category: 'nature', icon: 'sunflower', themes: ['flowers', 'forest'] },
+  // Only in the list of games, not part of a quest.
+  { code: 'brain-teasers', name: { id: 'Asah Otak', en: 'Brain Teasers' }, category: 'thinking', icon: 'key', themes: ['mix'] },
+  { code: 'language', name: { id: 'Bahasa', en: 'Language' }, category: 'language', icon: 'pencil', themes: ['mix'] },
+  { code: 'math', name: { id: 'Matematika', en: 'Math' }, category: 'mathematics', icon: 'clock', themes: ['mix'] },
 ];
 
 export const categoryOf: Record<string, Category> = Object.fromEntries(games.map((g) => [g.code, g.category]));
