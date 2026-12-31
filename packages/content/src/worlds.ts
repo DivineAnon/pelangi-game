@@ -1,4 +1,4 @@
-import type { Obstacle, QuestDef, Text, Vec2 } from '@pelangi/game-core';
+import type { Obstacle, QuestDef, Spoken, Text, Vec2 } from '@pelangi/game-core';
 import type { Look } from './looks.ts';
 
 /** Name is spoken when the child taps the object. Radius 0 means it can be walked through. */
@@ -41,6 +41,17 @@ export const propKinds = {
   blocks: { name: { id: 'Kubus huruf', en: 'Letter blocks' }, radius: 1.2 },
   fountain: { name: { id: 'Air mancur', en: 'Fountain' }, radius: 1.9 },
   globe: { name: { id: 'Bola dunia', en: 'Globe' }, radius: 1.1 },
+  volcano: { name: { id: 'Gunung api kecil', en: 'Little volcano' }, radius: 3.7 },
+  nest: { name: { id: 'Sarang telur', en: 'Nest of eggs' }, radius: 1.5 },
+  fossil: { name: { id: 'Fosil dinosaurus', en: 'Dinosaur fossil' }, radius: 1.7 },
+  fern: { name: { id: 'Daun raksasa', en: 'Giant leaves' }, radius: 0.7 },
+  palm: { name: { id: 'Pohon palem', en: 'Palm tree' }, radius: 0.6 },
+  shop: { name: { id: 'Toko', en: 'Shop' }, radius: 2.2 },
+  bus: { name: { id: 'Bus kota', en: 'City bus' }, radius: 2 },
+  hospital: { name: { id: 'Rumah sakit hewan', en: 'Animal hospital' }, radius: 2.9 },
+  firestation: { name: { id: 'Pemadam kebakaran', en: 'Fire station' }, radius: 2.9 },
+  trafficlight: { name: { id: 'Lampu lalu lintas', en: 'Traffic light' }, radius: 0.5 },
+  slide: { name: { id: 'Perosotan', en: 'Slide' }, radius: 1.8 },
 } satisfies Record<string, { name: Text; radius: number }>;
 
 export type PropKind = keyof typeof propKinds;
@@ -80,6 +91,8 @@ type P = [kind: PropKind, x: number, z: number, more?: Partial<PropDef>];
 const props = (...list: P[]): PropDef[] => list.map(([kind, x, z, more]) => ({ kind, x, z, ...more }));
 const roads = (...ends: [number, number][]) => ends.map(([x, z]) => ({ from: { x: 0, z: 0 }, to: { x, z } }));
 const t = (id: string, en: string): Text => ({ id, en });
+/** A line that also teaches a few English words. */
+const teach = (id: string, en: string, english: string): Spoken => ({ id, en, english });
 
 /** What the friend says when everything is found, per mini-game. */
 const invite: Record<string, Text> = {
@@ -95,7 +108,7 @@ const invite: Record<string, Text> = {
   garden: t('Terima kasih! Ayo kita berkebun!', "Thank you! Let's do some gardening!"),
 };
 
-function quest(id: string, npcId: string, title: Text, ask: Text[], item: string, spots: [number, number][],
+function quest(id: string, npcId: string, title: Text, ask: Spoken[], item: string, spots: [number, number][],
   code: string, theme: string, sticker: string, animal?: string): QuestDef {
   return {
     id, npcId, title, item, spots: spots.map(([x, z]) => ({ x, z })), miniGame: { code, theme },
@@ -270,6 +283,56 @@ export const worlds: WorldDef[] = [
       quest('bedtime-books', 'oli', t('Buku cerita', 'Story books'), [t('Waktunya bercerita! Cari empat buku, yuk.', "Story time! Let's find four books.")], 'book', [[-13, 6.6], [12, -10.6], [-3.4, 13], [9.6, 9]], 'alphabet', 'letters', 'cup'),
       quest('castle-keys', 'nana', t('Kunci rahasia', 'Secret keys'), [t('Pintu istana terkunci! Cari empat kunci, ya?', 'The castle door is locked! Find four keys?')], 'key', [[-12, 1], [14, 5], [-6.6, -7], [0, 13.6]], 'count-objects', 'key', 'key'),
       quest('castle-clock', 'oli', t('Jam istana', 'Castle clocks'), [t('Tik tok! Tiga jam istana hilang. Bantu aku?', 'Tick tock! Three castle clocks are missing. Help me?')], 'clock', [[7.4, -5.6], [-10, 7], [13.6, 8.4]], 'memory-match', 'toys', 'clock'),
+    ],
+  },
+  {
+    id: 'dino-valley', name: t('Lembah Dinosaurus', 'Dinosaur Valley'), radius: 19, spawn: { x: 0, z: 8 }, backdrop: 'rainbow',
+    colors: { grass: '#A5CF6B', edge: '#B9774A', path: '#EBCB98', water: '#5FC3C0', sky: 'linear-gradient(#ffb98a, #ffe0b4 60%, #fff4d6)', fog: '#FFE3C2' },
+    paths: roads([0, 13], [0, -9], [-9, -5], [8, -6], [10, 5], [-9, 7]),
+    props: props(
+      ['volcano', 0, -13.6], ['nest', -9.6, -6.6], ['nest', 11, 6.4, { scale: 0.8 }], ['fossil', 9.8, -7.8, { turn: -0.5 }], ['fossil', -10.6, 8.4, { turn: 0.6, scale: 0.8 }],
+      ['fern', -4.6, -6.4], ['fern', 5.2, -6.2], ['fern', -14.6, 3.6, { scale: 1.3 }], ['fern', 14.6, 1.6, { scale: 1.3 }], ['fern', 6, 12.6], ['fern', -6.4, 13], ['fern', -13, -10.4, { scale: 1.3 }], ['fern', 13.8, -11.6, { scale: 1.3 }],
+      ['rock', -4.8, 8.4, { scale: 0.8 }], ['rock', 8, 1.8, { scale: 0.8 }], ['rock', -15.4, -2.6], ['rock', 14.6, -4.6], ['rock', 3, 15.8],
+      ['palm', -7.4, -13.4, { scale: 1.1 }], ['palm', 7.6, -13.4], ['palm', -17, -6.4, { scale: 1.2 }], ['palm', 17.2, -8], ['palm', 17, 5.4, { scale: 1.15 }], ['palm', 13, 12.4],
+      ['palm', -14, 12, { scale: 1.1 }], ['palm', -17.4, 6.4], ['palm', -2.6, 17], ['flowers', 3.6, -4], ['flowers', -9.4, 1.4], ['flowers', 9.4, 10.2],
+    ),
+    npcs: [
+      { id: 'rexi', x: 3, z: 0.8, voicePitch: 0.8, name: t('Rexi Tiranosaurus', 'Rexi the T-Rex'),
+        look: { fur: '#7CC46A', belly: '#FBF0B8', inner: '#7CC46A', ears: 'none', spikes: '#FF9A4D', tail: 'thick', scarf: '#F2647C' } },
+      { id: 'titi', x: -6, z: -1.8, turn: 0.5, voicePitch: 1.35, name: t('Titi Triseratops', 'Titi the Triceratops'),
+        look: { fur: '#75A8F7', belly: '#E6F0FF', inner: '#75A8F7', ears: 'none', horns: '#FFF3DC', frill: '#B58AE8', tail: 'thick', scarf: '#FFCB3D' } },
+    ],
+    quests: [
+      quest('dino-eggs', 'rexi', t('Telur yang menggelinding', 'Rolling eggs'), [t('Graa! Aku Rexi. Jangan takut, aku suka berteman!', "Rawr! I'm Rexi. Don't worry, I love making friends!"), t('Tiga telur menggelinding dari sarang. Bantu cari, ya?', 'Three eggs rolled out of the nest. Will you help me find them?')], 'egg', [[-7.4, 9.6], [12.4, -2], [1, 13]], 'count-objects', 'egg', 'egg', 'chicken'),
+      quest('dino-bones', 'titi', t('Tulang purba', 'Ancient bones'), [t('Halo, aku Titi! Aku suka menggali fosil.', "Hi, I'm Titi! I love digging up fossils."), t('Fosil itu sisa makhluk zaman dulu. Cari empat tulang, yuk!', "Fossils are what is left of life from long ago. Let's find four bones!")], 'bone', [[5.6, 8.4], [-13, 0.6], [5.4, -9.8], [-3, 12]], 'puzzle', 'dino', 'bone'),
+      quest('dino-leaves', 'rexi', t('Makan siang hijau', 'Green lunch'), [t('Temanku si leher panjang makan daun setiap hari.', 'My long-necked friend eats leaves every day.'), t('Cari tiga daun pakis, lalu kita tanam lagi!', "Let's find three ferns, then plant new ones!")], 'fern', [[-6, -10.4], [13.4, 4], [3.4, 10.4]], 'garden', 'dino', 'fern'),
+      quest('dino-tracks', 'titi', t('Jejak siapa ini?', 'Whose tracks?'), [t('Lihat, ada jejak kaki besar! Ikuti empat jejaknya, yuk!', "Look, big footprints! Let's follow all four!")], 'footprint', [[7.6, -3.4], [-13, -4.4], [8, 13.4], [-6, 5.4]], 'memory-match', 'dino', 'footprint'),
+      quest('dino-volcano', 'rexi', t('Lagu gunung api', 'Volcano song'), [t('Gunung kecil kita suka musik. Bum, bum! Ayo bermain!', "Our little volcano loves music. Boom, boom! Let's play!")], 'volcano', [], 'music', 'bars', 'volcano'),
+    ],
+  },
+  {
+    id: 'happy-city', name: t('Kota Ceria', 'Cheerful City'), radius: 19, spawn: { x: 0, z: 8 }, backdrop: 'rainbow',
+    colors: { grass: '#A9DB9A', edge: '#9AA7BD', path: '#CDD4E1', water: '#6CC5F2', sky: 'linear-gradient(#86c8ff, #d6eeff 60%, #fff0dc)', fog: '#D3EAFB' },
+    paths: roads([0, 13], [0, -11], [-8, -7], [8, -7], [-10, 3], [9, 3], [-7, 8]),
+    props: props(
+      ['hospital', -9.8, -9.4, { turn: 0.6 }], ['firestation', 9.8, -9.4, { turn: -0.6 }], ['shop', -2.7, -14, { turn: 0.1, color: '#F2647C' }], ['shop', 2.9, -14, { turn: -0.1, color: '#5B8DEF' }], ['shop', -14, 4, { turn: 1.2, color: '#FFB84D' }],
+      ['bus', 11, 2.8, { turn: -0.9 }], ['slide', -9.4, 10, { turn: 0.7 }], ['fountain', 8.4, 10], ['car', 14.4, -4.6, { turn: 0.4, color: '#5CC9B0' }],
+      ['trafficlight', -3.4, -5], ['trafficlight', 3.6, -5], ['trafficlight', 13.2, 4.6], ['bench', -5, 5.4, { turn: 0.8 }], ['bench', 4.8, 9, { turn: -0.8 }], ['bench', -5.6, 12.4, { turn: 0.4 }],
+      ['flowers', -7.6, 2], ['flowers', 7.4, -3.4], ['flowers', 11.8, 11.4], ['flowers', -3, 15.4], ['bush', -14.4, -4.4], ['bush', 15.8, 7], ['bush', -12.8, 8.2],
+      ['tree', -15.4, -9], ['tree', -6.6, -15.6], ['tree', 6.8, -15.6], ['tree', 15.4, -9.6], ['tree', 17.4, 0.6], ['tree', 14, 12.4], ['tree', 6, 16.2], ['tree', -12.4, 13.6], ['tree', -17.4, 0],
+    ),
+    npcs: [
+      { id: 'tomi', x: 3, z: 0.8, voicePitch: 0.75, name: t('Tomi, sopir bus', 'Tomi the bus driver'),
+        look: { fur: '#A79BD0', belly: '#E4DDF6', inner: '#FFC4D3', ears: 'round', snout: '#C9BEE8', tail: 'puff', scarf: '#FFCB3D', job: 'driver' } },
+      { id: 'sasa', x: -6, z: -1.8, turn: 0.5, voicePitch: 1.35, name: t('Sasa, dokter hewan', 'Sasa the vet'),
+        look: { fur: '#F2DCC4', belly: '#FFF6EC', inner: '#E8BFA0', ears: 'floppy', mane: '#FFFFFF', tail: 'puff', scarf: '#5CC9B0', job: 'vet' } },
+    ],
+    quests: [
+      quest('city-tickets', 'tomi', t('Naik bus kota', 'Riding the bus'), [teach('Tin tin! Aku Tomi, sopir bus.', "Beep beep! I'm Tomi, the bus driver.", 'Hello! Bus!'), teach('Penumpang butuh tiket. Cari tiga tiket, yuk!', "Passengers need tickets. Let's find three tickets!", 'Three tickets!')], 'ticket', [[-8, 6], [13.6, -1], [1.4, 12.4]], 'count-objects', 'bus', 'bus'),
+      quest('city-vet', 'sasa', t('Dokter hewan', 'The animal doctor'), [teach('Halo, aku Sasa. Aku merawat hewan yang sakit.', "Hello, I'm Sasa. I look after sick animals.", 'I am a vet!'), t('Cari tiga plester, lalu tebak suara pasienku!', "Let's find three bandages, then guess my patients by their voices!")], 'bandage', [[-13, -1.4], [6.6, 7.2], [0.6, -9.6]], 'animal-sounds', 'farm', 'bandage'),
+      quest('city-lights', 'tomi', t('Merah, kuning, hijau', 'Red, yellow, green'), [teach('Merah artinya berhenti.', 'Red means stop.', 'Red! Stop!'), teach('Hijau artinya jalan. Cari tiga lampu lalu lintas!', "Green means go. Let's find three traffic lights!", 'Green! Go!')], 'traffic-light', [[-2.6, 11], [14, 8.6], [6, -7.2]], 'shape-matcher', 'shapes', 'traffic-light'),
+      quest('city-shopping', 'sasa', t('Belanja buah', 'Buying fruit'), [teach('Pasienku suka apel. Ayo belanja empat apel merah!', "My patients love apples. Let's buy four red apples!", 'Red apple, please! Thank you!')], 'apple', [[-6, -5.6], [3.6, 13.6], [-11.6, 0.8], [12, 8]], 'memory-match', 'food', 'apple'),
+      quest('city-firetruck', 'tomi', t('Mobil pemadam', 'The fire truck'), [teach('Ninu ninu! Pemadam kebakaran siap menolong. Susun gambarnya, yuk!', "Nee-naw! The firefighters are ready to help. Let's build the picture!", 'Fire truck! Help is coming!')], 'firetruck', [], 'puzzle', 'city', 'firetruck'),
     ],
   },
 ];

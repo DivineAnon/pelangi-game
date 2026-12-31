@@ -5,7 +5,7 @@ import { sfx } from '@/services/audio';
 import { GameScene, run, say, type Box, type Move } from './GameScene';
 import type { MiniGameContext } from './registry';
 
-const plants: Record<string, string[]> = { flowers: ['flower', 'sunflower', 'tulip'], forest: ['tree', 'leaf', 'mushroom'] };
+const plants: Record<string, string[]> = { flowers: ['flower', 'sunflower', 'tulip'], forest: ['tree', 'leaf', 'mushroom'], dino: ['fern', 'tree', 'mushroom'] };
 const steps = [ui.gardenSeed, ui.gardenWater, ui.gardenSun, ui.gardenPick];
 
 /** Seed, water, sun, harvest: always in the order a plant needs them. */

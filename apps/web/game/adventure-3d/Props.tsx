@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { SRGBColorSpace, Texture, type BufferGeometry, type Group } from 'three';
 import { artSvg } from '../art';
 import { svgImage } from '../svgImage';
-import { blob, box, cone, disc, ring, roof, sphere, toon, tube } from './toon';
+import { blob, box, cone, disc, ring, roof, smile, sphere, toon, tube } from './toon';
 
 type V3 = [number, number, number];
 /** One coloured shape. */
@@ -246,6 +246,79 @@ const Globe = () => <>
   <group position={[0, 1.8, 0]} rotation={[0, Math.PI / 2, 0]}><P g={ring} c="#FFD057" s={[1.12, 1.12, 0.2]} /></group>
 </>;
 
+function Volcano() {
+  const puffs = useRef<Group>(null);
+  const t = useRef(0);
+  useFrame((_, dt) => {
+    t.current += Math.min(dt, 0.05);
+    puffs.current!.children.forEach((p, i) => { const k = (t.current * 0.16 + i / 4) % 1; p.position.set(Math.sin(i * 2 + k * 3) * 0.5, 4.6 + k * 3, 0); p.scale.setScalar(0.25 + Math.sin(k * Math.PI) * 0.65); });
+  });
+  return <>
+    <mesh material={toon('#A9714B')} position={[0, 2.1, 0]} castShadow receiveShadow><cylinderGeometry args={[1.25, 3.7, 4.2, 20]} /></mesh>
+    <P g={tube} c="#8A5A3C" at={[0, 4.2, 0]} s={[1.32, 0.3, 1.32]} /><P g={tube} c="#FF8A3D" at={[0, 4.3, 0]} s={[1.05, 0.2, 1.05]} shade={false} />
+    {([[0, 3.5, 1.62, 1], [-0.75, 3.85, 1.2, 0.6], [0.8, 3.7, 1.25, 0.75]] as [number, number, number, number][]).map(([x, y, z, h]) => <P key={x} g={sphere} c="#FF8A3D" at={[x, y, z]} s={[0.28, h, 0.2]} r={[-0.53, 0, 0]} shade={false} />)}
+    {[-0.62, 0.62].map((x) => <P key={x} g={sphere} c="#3B2A63" at={[x, 1.75, 2.62]} s={[0.17, 0.22, 0.12]} shade={false} />)}<P g={smile} c="#3B2A63" at={[0, 1.4, 2.95]} s={[0.36, 0.28, 0.3]} r={[-0.53, 0, 0]} shade={false} />
+    <group ref={puffs}>{[0, 1, 2, 3].map((i) => <P key={i} g={blob} c="#FFFFFF" shade={false} />)}</group>
+  </>;
+}
+const Nest = () => <>
+  <P g={ring} c="#A8683E" at={[0, 0.3, 0]} s={[1.05, 1.05, 1.1]} r={FLAT} /><P g={ring} c="#C98B62" at={[0, 0.52, 0]} s={[1, 1, 0.6]} r={FLAT} /><P g={disc} c="#8A5A3C" at={[0, 0.14, 0]} s={1} shade={false} />
+  {([[-0.42, 0.1, '#FFF6E3', '#75A8F7'], [0.42, 0.15, '#DDF5D8', '#6CC46A'], [0, -0.38, '#FFE3EC', '#F2647C']] as [number, number, string, string][]).map(([x, z, c, dot]) => <group key={c} position={[x, 0.75, z]}>
+    <P g={sphere} c={c} s={[0.38, 0.52, 0.38]} /><P g={sphere} c={dot} at={[0.08, 0.15, 0.33]} s={[0.09, 0.09, 0.04]} shade={false} /><P g={sphere} c={dot} at={[-0.14, -0.08, 0.33]} s={[0.07, 0.07, 0.04]} shade={false} />
+  </group>)}
+</>;
+const Fossil = () => <>
+  <P g={sphere} c="#D9B27C" at={[0, 0, 0]} s={[2, 0.3, 1.2]} />
+  {[-0.9, -0.55, -0.2, 0.15].map((x, i) => <group key={x} position={[x, 0.3, 0]} rotation={[0, Math.PI / 2, 0]}><mesh material={toon('#FFF6E3')} castShadow><torusGeometry args={[0.62 + (i % 3) * 0.08, 0.08, 8, 20, Math.PI]} /></mesh></group>)}
+  <P g={tube} c="#FFF6E3" at={[-0.35, 0.98, 0]} s={[0.09, 1.7, 0.09]} r={[0, 0, Math.PI / 2]} />
+  <P g={sphere} c="#FFF6E3" at={[1.05, 0.85, 0]} s={[0.55, 0.45, 0.42]} /><P g={sphere} c="#FFF6E3" at={[1.5, 0.68, 0]} s={[0.36, 0.26, 0.3]} />
+  {[-1, 1].map((s) => <P key={s} g={sphere} c="#4A4160" at={[1.12, 0.95, 0.34 * s]} s={[0.13, 0.15, 0.1]} shade={false} />)}
+</>;
+/** Leaves that bend outwards from one point. */
+const Fan = ({ n, y, size, color }: { n: number; y: number; size: number; color: [string, string] }) => <>
+  {Array.from({ length: n }, (_, i) => <group key={i} position={[0, y, 0]} rotation={[0, (i / n) * Math.PI * 2, 0]}>
+    <P g={sphere} c={color[i % 2]!} at={[0, size * 0.3, size * 0.55]} s={[size * 0.2, size * 0.07, size * 0.62]} r={[-0.45, 0, 0]} /><P g={sphere} c={color[i % 2]!} at={[0, size * 0.32, size * 1.25]} s={[size * 0.16, size * 0.06, size * 0.4]} r={[0.55, 0, 0]} />
+  </group>)}
+</>;
+const Fern = () => <><Fan n={7} y={0.1} size={1} color={['#3FA763', '#6CCB6E']} /><Fan n={5} y={0.5} size={0.7} color={['#57BD74', '#8ED66B']} /></>;
+const Palm = () => <>
+  {[0, 1, 2, 3].map((i) => <P key={i} g={tube} c={i % 2 ? '#B9774A' : '#C98B62'} at={[i * i * 0.05, 0.4 + i * 0.8, 0]} s={[0.26 - i * 0.025, 0.86, 0.26 - i * 0.025]} r={[0, 0, -i * 0.08]} />)}
+  <group position={[0.55, 3.1, 0]}><Fan n={8} y={0} size={1.2} color={['#3FA763', '#57BD74']} />{([[0.2, -0.05, 0.25], [-0.25, -0.05, 0.15], [0, -0.05, -0.28]] as V3[]).map((at) => <P key={at[0]} g={sphere} c="#8A5A3C" at={at} s={0.2} />)}</group>
+</>;
+const Shop = ({ color = '#F2647C' }: { color?: string }) => <>
+  <P g={box} c="#FFF6E3" at={[0, 1.4, 0]} s={[3.2, 2.8, 2.6]} /><P g={box} c={color} at={[0, 2.9, 0]} s={[3.5, 0.4, 2.9]} />
+  {[-1.2, -0.6, 0, 0.6, 1.2].map((x, i) => <P key={x} g={box} c={i % 2 ? '#FFFFFF' : color} at={[x, 2.05, 1.62]} s={[0.62, 0.12, 0.95]} r={[0.35, 0, 0]} />)}
+  <P g={box} c="#8FD4FF" at={[-0.65, 1.05, 1.3]} s={[1.35, 1.1, 0.1]} shade={false} /><group position={[0.85, 0, 0]}><Door z={1.32} color={color} /></group>
+  <P g={box} c="#C98B62" at={[-0.65, 0.35, 1.6]} s={[1.4, 0.35, 0.55]} />{[-1.1, -0.8, -0.5, -0.2].map((x, i) => <P key={x} g={sphere} c={['#F0505F', '#FFD93D', '#6CC46A', '#FF9A4D'][i]!} at={[x, 0.6, 1.62]} s={0.17} />)}
+</>;
+const Bus = () => <>
+  <P g={box} c="#F2647C" at={[0, 1.35, 0]} s={[1.9, 1.9, 4.4]} /><P g={box} c="#FFD057" at={[0, 0.95, 0]} s={[1.94, 0.22, 4.44]} /><P g={box} c="#FFFFFF" at={[0, 2.32, 0]} s={[1.7, 0.16, 4.1]} />
+  {[-1.4, -0.45, 0.5, 1.45].map((z) => <P key={z} g={box} c="#D9F1FF" at={[0, 1.72, z]} s={[1.96, 0.65, 0.72]} shade={false} />)}<P g={box} c="#D9F1FF" at={[0, 1.65, 2.17]} s={[1.6, 0.85, 0.12]} shade={false} />
+  {([[0.85, 0.42, 1.35], [-0.85, 0.42, 1.35], [0.85, 0.42, -1.35], [-0.85, 0.42, -1.35]] as V3[]).map((at) => <group key={at.join()} position={at}>
+    <P g={tube} c="#4A4160" s={[0.42, 0.3, 0.42]} r={[0, 0, Math.PI / 2]} /><P g={tube} c="#FFFFFF" s={[0.2, 0.34, 0.2]} r={[0, 0, Math.PI / 2]} />
+  </group>)}
+  {[-0.6, 0.6].map((x) => <P key={x} g={sphere} c="#FFE08A" at={[x, 0.85, 2.2]} s={0.17} />)}
+</>;
+const Hospital = () => <>
+  <P g={box} c="#FFFFFF" at={[0, 1.5, 0]} s={[4.8, 3, 2.8]} /><P g={box} c="#5CC9B0" at={[0, 3.1, 0]} s={[5, 0.35, 3]} /><P g={box} c="#FFFFFF" at={[0, 3.2, 0.3]} s={[1.9, 2.4, 2.4]} /><P g={box} c="#5CC9B0" at={[0, 4.45, 0.3]} s={[2.1, 0.3, 2.6]} />
+  <P g={box} c="#F0505F" at={[0, 3.6, 1.52]} s={[0.95, 0.3, 0.1]} shade={false} /><P g={box} c="#F0505F" at={[0, 3.6, 1.52]} s={[0.3, 0.95, 0.1]} shade={false} />
+  <Door z={1.44} color="#5CC9B0" /><Window at={[-1.6, 1.6, 1.4]} /><Window at={[1.6, 1.6, 1.4]} />
+</>;
+const FireStation = () => <>
+  <P g={box} c="#F0505F" at={[0, 1.6, 0]} s={[4.8, 3.2, 2.8]} /><P g={box} c="#FFF6E3" at={[0, 3.3, 0]} s={[5, 0.35, 3]} />
+  {[-1.15, 1.15].map((x) => <group key={x} position={[x, 0, 1.42]}><P g={box} c="#FFF6E3" at={[0, 1.15, 0]} s={[1.9, 2.2, 0.1]} />{[0.5, 1, 1.5].map((y) => <P key={y} g={box} c="#D5DEEF" at={[0, y, 0.05]} s={[1.6, 0.34, 0.08]} shade={false} />)}</group>)}
+  <P g={box} c="#C9405C" at={[1.7, 4.4, -0.5]} s={[1.2, 2.6, 1.2]} /><P g={roof} c="#FFD057" at={[1.7, 6.1, -0.5]} s={[1.1, 1, 1.1]} /><P g={sphere} c="#FFD057" at={[-1, 3.75, 0.6]} s={[0.4, 0.4, 0.4]} /><P g={tube} c="#FFD057" at={[-1, 3.55, 0.6]} s={[0.5, 0.1, 0.5]} />
+</>;
+const TrafficLight = () => <>
+  <P g={tube} c="#8794AD" at={[0, 1, 0]} s={[0.12, 2, 0.12]} /><P g={tube} c="#8794AD" at={[0, 0.08, 0]} s={[0.4, 0.16, 0.4]} /><P g={box} c="#4A4160" at={[0, 2.7, 0]} s={[0.75, 1.9, 0.6]} />
+  {(['#5CC9B0', '#FFD057', '#F0505F']).map((c, i) => <P key={c} g={sphere} c={c} at={[0, 2.15 + i * 0.55, 0.3]} s={[0.22, 0.22, 0.1]} shade={false} />)}
+</>;
+const Slide = () => <>
+  {[-0.45, 0.45].map((x) => <P key={x} g={tube} c="#5B8DEF" at={[x, 1.3, -1.1]} s={[0.09, 2.6, 0.09]} />)}{[0.4, 0.9, 1.4, 1.9].map((y) => <P key={y} g={box} c="#FFD057" at={[0, y, -1.1]} s={[0.9, 0.1, 0.12]} />)}
+  <P g={box} c="#5B8DEF" at={[0, 2, -0.75]} s={[1.1, 0.14, 0.8]} /><P g={box} c="#F2647C" at={[0, 1.1, 0.6]} s={[0.95, 0.12, 2.8]} r={[0.72, 0, 0]} />
+  {[-0.5, 0.5].map((x) => <P key={x} g={box} c="#FFD057" at={[x, 1.24, 0.6]} s={[0.12, 0.3, 2.8]} r={[0.72, 0, 0]} />)}<P g={box} c="#F2647C" at={[0, 0.2, 1.85]} s={[0.95, 0.12, 0.7]} />
+</>;
+
 const kinds: Record<PropKind, ComponentType<{ color?: string }>> = {
   house: House, school: School, tree: Tree, bush: Bush, pond: Pond, garden: Garden, car: Car, flowers: Flowers, bench: Bench,
   pine: Pine, mushroom: Mushroom, log: Log, rock: Rock, treehouse: TreeHouse, tent: Tent,
@@ -253,6 +326,8 @@ const kinds: Record<PropKind, ComponentType<{ color?: string }>> = {
   rocket: Rocket, planet: Planet, crater: Crater, dome: Dome, crystals: Crystals, satellite: Satellite,
   pencil: Pencil, paintpot: PaintPot, easel: Easel, drum: Drum, piano: Piano, puddle: Puddle,
   castle: Castle, tower: Tower, books: Books, blocks: Blocks, fountain: Fountain, globe: Globe,
+  volcano: Volcano, nest: Nest, fossil: Fossil, fern: Fern, palm: Palm,
+  shop: Shop, bus: Bus, hospital: Hospital, firestation: FireStation, trafficlight: TrafficLight, slide: Slide,
 };
 
 /** Every object in the world squashes and says its name when tapped. */

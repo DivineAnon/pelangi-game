@@ -39,6 +39,7 @@ Untuk anak yang punya akun, kejadian yang sama dikirim ke server saat ada intern
 - **Soal ketiganya dibuat di `packages/game-core/src/questions.ts`** (jenis soal per kelompok umur dan tingkat); kata, pasangan, dan suku kata ada di `packages/content/src/questions.ts`. `Quiz.ts` hanya menampilkannya.
 - **Belajar Inggris mengajar dulu, baru menguji:** tiga kartu belajar, lalu lima soal tentang kartu itu saja (`game-core/src/english.ts`). Yang salah disimpan di sesi (`missed`) dan kembali di permainan berikutnya, paling banyak dua sekaligus. ID kata dan aturan di `content/src/english.ts` jangan diganti. Isinya perlu dibaca guru bahasa Inggris.
 - **Enam kelompok umur: 3–4, 4–5, 5–6, 7–9, 10–12, 13–15** (`AGES` di `types.ts`). Mulai umur 7 aturannya terpisah (`isOlder`): soal di `questions-older.ts`, teks soal dan fakta hewan di `packages/content/src/older.ts`. Isi teks itu perlu dibaca guru sebelum dipakai luas.
+- **Tokoh Kota Ceria mengenalkan sedikit bahasa Inggris** lewat `english` pada baris percakapan: ditulis di bawah kalimat Indonesia dan dibaca suara Inggris. Dunia baru ditaruh di akhir urutan supaya progres anak yang sudah ada tidak berubah.
 - **Batas waktu layar** tidak memotong mini-game yang sedang dimainkan, dan tidak ada hitung mundur untuk anak.
 - **Cadangan cloud Android dimatikan** supaya data anak tidak ikut tersalin ke akun Google.
 
@@ -54,10 +55,10 @@ Untuk anak yang punya akun, kejadian yang sama dikirim ke server saat ada intern
 
 | Kriteria | Target | Sekarang |
 |---|---|---|
-| Dunia | 6 | 6, terbuka bertahap setelah dua misi di dunia sebelumnya |
-| Mini-game | 10 | 13, semua dimainkan sampai selesai oleh tes di tiga ukuran layar |
-| Karakter utama / NPC / misi | 5 / 12 / 30 | 5 / 12 / 30 |
-| Hadiah | lengkap | Bintang, koin, 30 stiker, hewan, 6 aksesori, 12 lencana |
+| Dunia | 6 | 8, terbuka bertahap setelah dua misi di dunia sebelumnya |
+| Mini-game | 10 | 14, semua dimainkan sampai selesai oleh tes di tiga ukuran layar |
+| Karakter utama / NPC / misi | 5 / 12 / 30 | 5 / 16 / 40 |
+| Hadiah | lengkap | Bintang, koin, 40 stiker, hewan, 6 aksesori, 14 lencana |
 | Akun, dasbor, parental gate, hapus data | ada | Ada |
 | Backend, database, sinkronisasi | ada | Ada, berjalan lokal; belum dipasang di hosting |
 | PWA dan luring | ada | Ada; dites di Chrome |

@@ -14,6 +14,9 @@ describe.each(worlds)('world $id', (world) => {
     expect(things).toHaveProperty(q.reward.sticker);
     if (q.reward.animal) expect(animalById.has(q.reward.animal)).toBe(true);
     expect(catalog.games.has(q.miniGame.code)).toBe(true);
+    const themes: Record<string, object> = { 'count-objects': things, 'memory-match': cardSets, puzzle: puzzlePictures };
+    const known = themes[q.miniGame.code];
+    if (known) expect(known).toHaveProperty(q.miniGame.theme!);
     for (const spot of q.spots) {
       expect(blocked(spot), JSON.stringify(spot)).toBe(false);
       expect(Math.hypot(spot.x, spot.z)).toBeLessThan(world.radius);
@@ -22,11 +25,11 @@ describe.each(worlds)('world $id', (world) => {
 });
 
 it('reaches the MVP content targets', () => {
-  expect(worlds).toHaveLength(6);
+  expect(worlds).toHaveLength(8);
   expect(games).toHaveLength(14);
   expect(avatars.length).toBeGreaterThanOrEqual(5);
   expect(worlds.flatMap((w) => w.npcs).length).toBeGreaterThanOrEqual(12);
-  expect(allQuests.length).toBeGreaterThanOrEqual(30);
+  expect(allQuests.length).toBeGreaterThanOrEqual(40);
   expect(new Set(allQuests.map((q) => q.miniGame.code)).size).toBe(10); // the other four are only in the list of games
 });
 

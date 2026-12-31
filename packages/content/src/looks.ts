@@ -6,7 +6,7 @@ export interface Look {
   belly: string;
   inner: string;
   ears: 'pointy' | 'round' | 'big' | 'long' | 'floppy' | 'none';
-  tail: 'long' | 'puff' | 'bushy' | 'none';
+  tail: 'long' | 'puff' | 'bushy' | 'thick' | 'none';
   scarf: string;
   earColor?: string;
   eyePatch?: string;
@@ -20,6 +20,11 @@ export interface Look {
   snout?: string;
   shell?: string;
   helmet?: boolean;
+  /** Dinosaurs: a row of spikes over the head and back, or a wide collar with a nose horn. */
+  spikes?: string;
+  frill?: string;
+  /** What is worn for work in the city. */
+  job?: 'driver' | 'vet';
   /** 2D only: what makes these animals easy to recognise. */
   extra?: 'frog' | 'octopus' | 'dolphin';
 }

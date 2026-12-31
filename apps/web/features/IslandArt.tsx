@@ -25,6 +25,14 @@ const art: Record<string, ReactNode> = {
   'knowledge-castle': <>{land('#A7DE8A', '#B58AE8')}
     <path d="M60 52h80v42H60z" fill="#F4ECFF" /><path d="M46 40h26v54H46zM128 40h26v54h-26zM87 28h26v40H87z" fill="#DCC8F7" />
     <path d="M42 42 59 16l17 26ZM124 42l17-26 17 26ZM83 30l17-26 17 26Z" fill="#B58AE8" /><path d="M88 94V78a12 12 0 0 1 24 0v16Z" fill="#8A5A3C" /></>,
+  'dino-valley': <>{land('#A5CF6B', '#B9774A')}
+    <path d="M100 30h28l30 62H70Z" fill="#A9714B" /><path d="M100 30h28l8 16q-6 14-12 2-6 24-14 2-6 10-14-2Z" fill="#FF8A3D" /><g fill="#fff"><circle cx="106" cy="16" r="8" /><circle cx="120" cy="12" r="10" /></g>
+    <path d="M36 94q-8-34 14-36-2-24 16-24 22 0 20 18-2 10-18 10 10 14 6 32Z" fill="#6CC46A" /><path d="m40 58-10-2 8-10-6-8 13-1 1-10 11 7Z" fill="#FF9A4D" /><circle cx="68" cy="46" r="4" fill="#3B2A63" /></>,
+  'happy-city': <>{land('#A9DB9A', '#9AA7BD')}
+    <path d="M40 38h36v54H40z" fill="#FFF3DC" /><path d="M82 18h38v74H82z" fill="#DCE8FF" /><path d="M126 44h36v48h-36z" fill="#FFE3CC" />
+    <path d="M36 32h44v10H36z" fill="#F2647C" /><path d="M78 12h46v10H78z" fill="#5B8DEF" /><path d="M122 38h44v10h-44z" fill="#FFB84D" />
+    <g fill="#8FD4FF"><path d="M47 50h9v10h-9zM61 50h9v10h-9zM89 30h9v10h-9zM104 30h9v10h-9zM89 48h9v10h-9zM104 48h9v10h-9zM133 56h9v10h-9zM147 56h9v10h-9z" /></g>
+    <rect x="66" y="70" width="62" height="28" rx="7" fill="#F0505F" /><path d="M73 76h12v9H73zM90 76h12v9H90zM107 76h14v9h-14z" fill="#fff" /><circle cx="82" cy="99" r="7" fill="#4A4160" /><circle cx="113" cy="99" r="7" fill="#4A4160" /></>,
 };
 
 export function IslandArt({ id, asleep }: { id: string; asleep: boolean }) {

@@ -12,4 +12,6 @@ export const things: Record<string, Text> = {
   shell: t('Kerang', 'Shell'), pearl: t('Mutiara', 'Pearl'), seastar: t('Bintang laut', 'Starfish'), fish: t('Ikan', 'Fish'), bottle: t('Botol', 'Bottle'), boat: t('Perahu', 'Boat'),
   star: t('Bintang', 'Star'), moon: t('Bulan', 'Moon'), sun: t('Matahari', 'Sun'), planet: t('Planet', 'Planet'), crystal: t('Kristal', 'Crystal'),
   paint: t('Cat', 'Paint'), note: t('Nada', 'Note'), drum: t('Drum', 'Drum'), guitar: t('Gitar', 'Guitar'), trumpet: t('Terompet', 'Trumpet'), butterfly: t('Kupu-kupu', 'Butterfly'),
+  bone: t('Tulang', 'Bone'), fern: t('Pakis', 'Fern'), footprint: t('Jejak kaki', 'Footprint'), volcano: t('Gunung api', 'Volcano'),
+  ticket: t('Tiket', 'Ticket'), bandage: t('Plester', 'Bandage'), 'traffic-light': t('Lampu lalu lintas', 'Traffic light'), bus: t('Bus', 'Bus'), firetruck: t('Mobil pemadam', 'Fire truck'),
 };

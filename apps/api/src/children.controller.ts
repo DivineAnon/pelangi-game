@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
-import { avatars, worlds } from '@pelangi/content';
+import { avatars, isUnlocked, worlds } from '@pelangi/content';
 import { AGES, parseEvent, type AgeGroup, type GameEvent, type Lang, type Profile } from '@pelangi/game-core';
 import { Transform } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateIf } from 'class-validator';
@@ -144,12 +144,13 @@ export class ChildDataController {
   async worlds(@ParentId() parentId: string, @Param('childId', ParseUUIDPipe) childId: string) {
     const child = await this.progress.own(parentId, childId);
     const rows = await this.prisma.db.childProgress.findMany({ where: { childId } });
-    const { quests, levels } = await this.progress.load(childId);
+    const profile = await this.progress.load(childId);
+    const { quests, levels } = profile;
     return {
       stars: child.stars, coins: child.coins, quests, levels,
-      worlds: worlds.map((w) => {
+      worlds: worlds.map((w, i) => {
         const row = rows.find((r) => this.content.worlds.code.get(r.worldId) === w.id);
-        return { id: w.id, name: w.name, totalStars: row?.totalStars ?? 0, completedQuests: row?.completedQuests ?? 0, quests: w.quests.length, unlocked: row?.unlocked ?? false };
+        return { id: w.id, name: w.name, totalStars: row?.totalStars ?? 0, completedQuests: row?.completedQuests ?? 0, quests: w.quests.length, unlocked: isUnlocked(profile, i) };
       }),
     };
   }

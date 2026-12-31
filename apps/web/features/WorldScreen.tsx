@@ -1,6 +1,6 @@
 'use client';
 import { avatars, propKinds, ui, type NpcDef, type WorldDef } from '@pelangi/content';
-import { type GameSession, type Profile, type QuestDef, type Text } from '@pelangi/game-core';
+import { type GameSession, type Profile, type QuestDef, type Spoken } from '@pelangi/game-core';
 import { useEffect, useRef, useState } from 'react';
 import { Joystick } from '@/components/Joystick';
 import { AgainIcon, Art, MapIcon, MuteIcon, NextIcon, SoundIcon, TalkIcon, ToyButton } from '@/components/ui';
@@ -13,7 +13,7 @@ import { Celebration, type Prize } from './Celebration';
 import { MiniGameHost } from './MiniGameHost';
 import { prizeFor } from './prize';
 
-interface Talk { npc: NpcDef; lines: Text[]; line: number; replay: boolean; after?: () => void }
+interface Talk { npc: NpcDef; lines: Spoken[]; line: number; replay: boolean; after?: () => void }
 
 export default function WorldScreen({ world, profile, onLeave }: { world: WorldDef; profile: Profile; onLeave: () => void }) {
   const { lang } = profile;
@@ -44,7 +44,7 @@ export default function WorldScreen({ world, profile, onLeave }: { world: WorldD
   const line = talk?.lines[talk.line];
   useEffect(() => {
     if (!talk || !line) return;
-    speak(line, lang, talk.npc.voicePitch);
+    speak(lang === 'en' ? line.en : line, lang, talk.npc.voicePitch);
     next.current?.focus({ preventScroll: true });
   }, [talk, line, lang]);
 
@@ -53,7 +53,7 @@ export default function WorldScreen({ world, profile, onLeave }: { world: WorldD
     const quest = questOf(npcId);
     if (!npc || !quest || talk) return;
     const status = progress(quest)?.status;
-    const say = (lines: Text[], after?: () => void, replay = false) => setTalk({ npc, lines, line: 0, after, replay });
+    const say = (lines: Spoken[], after?: () => void, replay = false) => setTalk({ npc, lines, line: 0, after, replay });
     if (active && active !== quest && status !== 'completed') return say([{ id: `${ui.helpFirst.id} ${friend(active).id}.`, en: `${ui.helpFirst.en} ${friend(active).en}.` }]);
     if (!status) say(quest.lines.intro, () => {
       dispatch({ type: 'quest-started', quest: quest.id });
@@ -135,7 +135,7 @@ export default function WorldScreen({ world, profile, onLeave }: { world: WorldD
         <div className="safe absolute inset-x-0 bottom-0">
           <div role="dialog" aria-label={talk.npc.name[lang]} className="pop-in mx-auto flex max-w-3xl items-center gap-4 rounded-[2rem] bg-white p-4 portrait:flex-col portrait:text-center">
             <Art svg={faceSvg(talk.npc.look)} className="size-24 rounded-full bg-[#CDEBFF] p-2 portrait:-mt-14" />
-            <p aria-live="polite" className="flex-1 font-display text-2xl leading-tight font-bold sm:text-3xl">{line[lang]}</p>
+            <p aria-live="polite" className="flex-1 font-display text-2xl leading-tight font-bold sm:text-3xl">{line[lang]}{lang === 'id' && line.english && <span lang="en" className="mt-1 block text-[#5B3FA0]">{line.english}</span>}</p>
             <div className="flex gap-3">
               {talk.replay && <ToyButton label={ui.bye[lang]} className="px-5!" onClick={() => setTalk(null)}>{ui.bye[lang]}</ToyButton>}
               <ToyButton ref={next} tone="sunny" label={(talk.replay ? ui.again : ui.next)[lang]} className="px-5!" onClick={advance}>

@@ -26,7 +26,7 @@ export interface QuestDef {
   spots: Vec2[];
   miniGame: MiniGameRef;
   reward: { coins: number; sticker: string; animal?: string };
-  lines: { intro: Text[]; reminder: Text[]; found: Text[]; thanks: Text[] };
+  lines: { intro: Spoken[]; reminder: Text[]; found: Text[]; thanks: Text[] };
 }
 
 export interface QuestProgress {

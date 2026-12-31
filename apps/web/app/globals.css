@@ -63,20 +63,20 @@ body {
 
 .map-island {
   position: absolute; left: var(--lx); top: var(--ly); translate: -50% -50%;
-  width: min(21vw, 40vh, 15rem); display: grid; justify-items: center; cursor: pointer; border-radius: 2rem;
+  width: min(19vw, 28vh, 15rem); display: grid; grid-template-columns: 100%; justify-items: center; cursor: pointer; border-radius: 2rem;
   transition: transform 120ms;
 }
 .map-island:active { transform: scale(0.95); }
 .map-island > svg { width: 100%; }
 .map-label {
   margin-top: -0.6rem; padding: 0.2rem 1rem; border-radius: 999px; background: #fff; white-space: nowrap;
-  font-family: var(--font-display); font-weight: 700; font-size: clamp(1rem, 2.1vw, 1.45rem);
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(0.85rem, 2.1vw, 1.45rem);
 }
 .map-island[data-open='true'] .map-label { background: var(--color-sunny); }
 .map-you { position: absolute; top: -14%; width: 34%; }
 @media (orientation: portrait) {
-  .map-island { left: var(--px); top: var(--py); width: min(40vw, 19vh, 16rem); }
-  .map-label { font-size: 1.05rem; }
+  .map-island { left: var(--px); top: var(--py); width: min(38vw, 16vh, 16rem); }
+  .map-label { font-size: clamp(0.85rem, 4.4vw, 1.3rem); }
 }
 
 /* The parent area: quiet paper instead of toys, same colours and type. */
