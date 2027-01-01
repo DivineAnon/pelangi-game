@@ -37,6 +37,16 @@ npm run tunnel       # https://pelangi.andrianus.web.id, selama perintah ini ber
 Butuh API yang menyala (`npm run dev:api`) dan `cloudflared tunnel login` satu kali. Perintah ini membangun ulang game, jadi jalankan lagi
 setelah ada perubahan. Data tersimpan di database komputer ini, dan setiap pengunjung (alamat IP) punya batas sendiri: 10 percobaan login per menit.
 
+Supaya menyala sendiri saat login ke Mac, tanpa terminal:
+
+```bash
+scripts/service.sh install   # atau status, stop
+```
+
+Skrip ini menyalin hasil build ke `~/Services/pelangi`, menyalakan OrbStack dan database, lalu menjaga API, web, dan terowongan lewat launchd.
+Jalankan lagi setiap kali `apps/web/out-public` atau `apps/api/dist` diperbarui dan migrasi sudah dipasang. Log ada di `~/Library/Logs/pelangi`.
+Selama layanan ini menyala, port 4000 dan 3200 terpakai: jalankan `scripts/service.sh stop` sebelum `npm run dev:api` atau `npm run tunnel`. Mac yang tidur tetap memutus situs.
+
 ## Merilis
 
 ```bash
