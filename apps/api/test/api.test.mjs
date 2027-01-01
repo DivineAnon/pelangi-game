@@ -7,12 +7,13 @@ import { after, before, test } from 'node:test';
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? 'postgresql://pelangi:pelangi-dev@localhost:5433/pelangi_test';
 process.env.JWT_SECRET = 'test-secret-test-secret-test-secret!';
 process.env.LOGIN_LIMIT = '40';
-let app; let base; let db;
+let app; let base; let db; let consentVersion;
 
 before(async () => {
   execFileSync('npx', ['prisma', 'migrate', 'deploy'], { env: process.env });
   execFileSync('node', ['dist/apps/api/src/seed.js'], { env: process.env });
   await import('reflect-metadata');
+  consentVersion = (await import('@pelangi/content')).POLICY_VERSION;
   const { createApp } = await import('../dist/apps/api/src/app.js');
   app = await createApp();
   await app.listen(0);
@@ -31,7 +32,7 @@ const call = async (method, path, { token, body, from } = {}) => {
 const password = 'kata-sandi-uji';
 const signUp = async () => {
   const email = `${uuid()}@example.test`;
-  const r = await call('POST', '/parent/register', { body: { email, password, consent: true, consentVersion: '1' } });
+  const r = await call('POST', '/parent/register', { body: { email, password, consent: true, consentVersion } });
   assert.equal(r.status, 201);
   return { email, ...r.data };
 };
@@ -50,14 +51,29 @@ test('content is public and complete', async () => {
 
 test('registering needs consent, a real password and a free email', async () => {
   const email = `${uuid()}@example.test`;
-  const register = (body) => call('POST', '/parent/register', { body: { email, password, consent: true, consentVersion: '1', ...body } });
+  const register = (body) => call('POST', '/parent/register', { body: { email, password, consent: true, consentVersion, ...body } });
   for (const bad of [{ consent: false }, { password: 'pendek' }, { email: 'x' }, { role: 'admin' }]) assert.equal((await register(bad)).status, 400);
+  const old = await register({ consentVersion: '2026-12-30' });
+  assert.deepEqual([old.status, old.error.code], [409, 'policy_changed']);
   const ok = await register({ email: email.toUpperCase() });
   assert.equal(ok.status, 201);
   assert.ok(!JSON.stringify(ok).includes('scrypt'));
   const again = await register({});
   assert.deepEqual([again.status, again.error.code], [409, 'email_taken']);
   assert.match((await db.parent.findUnique({ where: { email } })).passwordHash, /^scrypt1\$/);
+});
+
+test('signing out ends this device and no other', async () => {
+  const p = await signUp(); const c = await addChild(p);
+  const other = (await call('POST', '/parent/login', { body: { email: p.email, password } })).data;
+  assert.equal((await call('POST', '/parent/logout', { token: p.deviceToken })).status, 200);
+  assert.equal((await sync(p, c, [])).status, 401);
+  assert.equal((await call('GET', '/children', { token: p.token })).status, 401);
+  assert.equal((await call('POST', '/parent/logout', { token: p.deviceToken })).status, 401);
+  assert.equal((await sync(p, c, [], other.deviceToken)).status, 200);
+  assert.equal((await call('GET', '/children', { token: other.token })).status, 200);
+  await db.parent.delete({ where: { email: p.email } });
+  assert.equal(await db.endedSession.count({ where: { parentId: p.parent.id } }), 0);
 });
 
 test('login gives one answer for a wrong password and an unknown email', async () => {

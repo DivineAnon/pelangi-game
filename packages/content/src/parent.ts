@@ -71,6 +71,7 @@ export const apiErrors: Record<string, Text> = {
   wrong_login: t('Email atau kata sandi salah.', 'Wrong email or password.'),
   wrong_password: t('Kata sandi salah.', 'Wrong password.'),
   email_taken: t('Email ini sudah punya akun. Pilih Masuk.', 'This email already has an account. Choose Sign in.'),
+  policy_changed: t('Kebijakan privasi sudah diperbarui. Tutup permainan, buka lagi, lalu baca kebijakan yang baru.', 'The privacy policy has been updated. Close the game, open it again, and read the new policy.'),
   invalid_request: t('Periksa lagi isian di atas.', 'Please check the fields above.'),
   too_many_requests: t('Terlalu banyak percobaan. Tunggu satu menit, lalu coba lagi.', 'Too many attempts. Wait a minute and try again.'),
   too_many_children: t('Satu akun bisa menyimpan 10 profil anak. Hapus satu profil untuk menambah yang baru.', 'One account can keep 10 child profiles. Delete one to add another.'),

@@ -8,17 +8,18 @@ Isian yang tidak dikenal ditolak (400). Batas: 300 permintaan per menit per alam
 | Token | Umur | Disimpan | Boleh |
 |---|---|---|---|
 | `token` (orang tua) | 30 menit | Hanya di memori, hilang saat area orang tua ditutup | Semua milik akun |
-| `deviceToken` | 1 tahun | Di perangkat | Hanya `POST /children/:id/sync` |
+| `deviceToken` | 1 tahun, atau sampai keluar | Di perangkat | Hanya `POST /children/:id/sync` dan `POST /parent/logout` |
 
-Dikirim sebagai `Authorization: Bearer ...`. Ganti kata sandi mematikan semua token lama. ID anak dari klien tidak pernah dipercaya:
+Dikirim sebagai `Authorization: Bearer ...`. Ganti kata sandi mematikan semua token lama; `POST /parent/logout` mematikan token dari satu login saja. ID anak dari klien tidak pernah dipercaya:
 setiap rute mencocokkannya dengan orang tua dari token, dan anak milik orang lain dijawab 404, sama seperti anak yang tidak ada.
 
 ## Rute
 
 | Metode | Rute | Akses | Guna |
 |---|---|---|---|
-| POST | `/parent/register` | umum | `email, password (≥10), consent: true, consentVersion, displayName?` |
+| POST | `/parent/register` | umum | `email, password (≥10), consent: true, consentVersion, displayName?`. `consentVersion` harus versi kebijakan yang berlaku; selain itu 409 `policy_changed` |
 | POST | `/parent/login` | umum | `email, password` |
+| POST | `/parent/logout` | orang tua atau perangkat | Keluar dari perangkat ini saja |
 | GET, PATCH | `/parent/me` | orang tua | Lihat akun, ubah `displayName` |
 | DELETE | `/parent/me` | orang tua + `password` | Hapus akun dan seluruh data anak |
 | POST | `/parent/password` | orang tua | `password, newPassword` |

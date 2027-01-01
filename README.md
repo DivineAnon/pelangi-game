@@ -25,7 +25,7 @@ npm run typecheck
 npm run e2e          # bermain sampai tamat di tiga ukuran layar, akun, dan mode luring (butuh Google Chrome dan npm run db)
 ```
 
-Matikan `npm run dev:api` sebelum `npm run e2e`: tes menyalakan API sendiri dengan batas login yang lebih longgar.
+Matikan `npm run dev` sebelum `npm run e2e`. Tes menyalakan game dan API sendiri (port 4010) di database `pelangi_test`, jadi akun di port 4000 tidak tersentuh.
 `npm run e2e` membangun ulang `apps/web/out` dengan alamat server uji. Jalankan `npm run build` lagi sebelum merilis.
 
 ## Membuka lewat internet (uji coba)

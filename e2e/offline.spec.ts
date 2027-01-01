@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
+import { POLICY_VERSION } from '../packages/content/src/index.ts';
 import { passGate, playedWorlds, store, watchErrors } from './helpers';
 
 const controlled = async (page: import('@playwright/test').Page) => {
@@ -13,7 +14,7 @@ test('after one visit everything opens and saves without internet', async ({ pag
   await context.setOffline(true);
   const errors = watchErrors(page);
   await page.reload();
-  expect(await page.evaluate(() => fetch('http://localhost:4000/api/v1/health').then(() => 'online', () => 'offline'))).toBe('offline');
+  expect(await page.evaluate(() => fetch('/api/v1/health').then(() => 'online', () => 'offline'))).toBe('offline');
   errors.length = 0; // the line above fails on purpose
   await page.getByRole('button', { name: 'Main', exact: true }).click();
   await page.getByRole('button', { name: /^Galaksi Bintang/ }).click();
@@ -28,6 +29,11 @@ test('after one visit everything opens and saves without internet', async ({ pag
   }
   await page.getByRole('button', { name: 'Ruang ganti' }).click();
   await page.getByRole('button', { name: /^Pita/ }).click();
+  // Saving takes a few milliseconds, and no child reloads the page that fast.
+  await expect.poll(() => page.evaluate(() => new Promise((ok) => {
+    const open = indexedDB.open('keyval-store');
+    open.onsuccess = () => { const read = open.result.transaction('keyval').objectStore('keyval').get('pelangi:save'); read.onsuccess = () => { open.result.close(); ok(read.result.children[0].profile.wearing); }; };
+  }))).toBe('bow');
   await page.reload();
   await page.getByRole('button', { name: 'Main', exact: true }).click();
   await page.getByRole('button', { name: 'Ruang ganti' }).click();
@@ -36,9 +42,9 @@ test('after one visit everything opens and saves without internet', async ({ pag
 });
 
 test('background sync sends progress while the game itself does nothing', async ({ page, context }) => {
-  const api = 'http://localhost:4000/api/v1';
+  const api = 'http://localhost:3101/api/v1';
   const login = { email: `${randomUUID()}@example.test`, password: `uji-${randomUUID()}` };
-  const { data } = await (await fetch(`${api}/parent/register`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...login, consent: true, consentVersion: 'test' }) })).json();
+  const { data } = await (await fetch(`${api}/parent/register`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...login, consent: true, consentVersion: POLICY_VERSION }) })).json();
   const auth = { 'content-type': 'application/json', authorization: `Bearer ${data.token}` };
   const save = playedWorlds(1);
   const child = { ...save.children[0]!, id: randomUUID(), linked: true };
@@ -59,7 +65,11 @@ test('background sync sends progress while the game itself does nothing', async 
 });
 
 test('a parent can sign in on the production build', async ({ page }) => {
-  await page.goto('/');
+  const headers = (await page.goto('/'))!.headers();
+  expect(headers['content-security-policy']).toMatch(/script-src 'self' 'sha256-.*frame-ancestors 'none'/);
+  const foreign = await page.evaluate(() => { document.head.append(Object.assign(document.createElement('script'), { textContent: 'window.foreign = true' })); return 'foreign' in window; });
+  expect(foreign).toBe(false);
+  expect(headers['x-frame-options']).toBe('DENY');
   await page.getByRole('button', { name: 'Orang tua' }).click();
   await passGate(page);
   await page.getByLabel('Email').fill('nobody@example.test');
