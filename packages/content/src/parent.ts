@@ -44,6 +44,8 @@ export const pui = {
   onlyHere: t('Hanya tersimpan di perangkat ini:', 'Only kept on this device:'), moveUp: t('Simpan ke akun', 'Save to account'),
   changePassword: t('Ganti kata sandi', 'Change password'), changePasswordNote: t('Perangkat lain harus masuk lagi setelah ini.', 'Other devices must sign in again after this.'),
   export: t('Unduh semua data', 'Download all data'),
+  operator: t('Pengelola dan kontak', 'Operator and contact'), runBy: t('Petualangan Pelangi dikelola oleh', 'Petualangan Pelangi is run by'),
+  contactUs: t('Untuk pertanyaan atau permintaan tentang data anak, hubungi', "For questions or requests about your child's data, contact"),
   logout: t('Keluar dari perangkat ini', 'Sign out of this device'),
   logoutAsk: t('Profil anak dari akun ini akan hilang dari perangkat, tetapi tetap ada di akun.', 'Child profiles of this account leave this device but stay in the account.'),
   logoutUnsent: t('Perhatian: ada progres yang belum terkirim dan akan hilang jika keluar sekarang.', 'Careful: some progress is not sent yet and will be lost if you sign out now.'),
@@ -77,21 +79,21 @@ export const apiErrors: Record<string, Text> = {
 };
 
 /** Stored with the parent's consent. Change it whenever the policy below changes. */
-export const POLICY_VERSION = '2027-01-01';
+export const POLICY_VERSION = '2027-01-01.2';
 export const policy: { title: Text; text: Text }[] = [
   { title: t('Yang kami simpan', 'What we keep'), text: t(
     'Kelompok umur, karakter, nama panggilan bila Anda mengisinya, pengaturan, dan kegiatan bermain: permainan yang selesai, kata bahasa Inggris yang perlu diulang, jenis soal Asah Otak yang masih sulit, misi, hadiah, dan lama bermain per hari. Kami tidak meminta nama lengkap, tanggal lahir, foto, atau lokasi anak.',
     "Age group, character, a nickname if you enter one, settings, and play activity: finished games, English words to practise again, kinds of brain teasers that are still hard, quests, rewards and time played per day. We never ask for your child's full name, birthday, photos or location.") },
   { title: t('Di mana disimpan', 'Where it is kept'), text: t(
-    'Tanpa akun, semuanya hanya ada di perangkat ini. Dengan akun, data yang sama disimpan juga di server kami bersama email Anda dan kata sandi yang sudah diacak.',
-    'Without an account, everything stays on this device. With an account, the same data is also kept on our server with your email and a scrambled form of your password.') },
+    'Tanpa akun, semuanya hanya ada di perangkat ini. Dengan akun, data yang sama disimpan juga di server kami bersama email Anda dan kata sandi yang sudah diacak. Server kami adalah komputer milik pengelola. Data dari dan ke server lewat jaringan Cloudflare, yang juga memproses alamat internet Anda. Kami memakai alamat itu sebentar untuk membatasi percobaan login dan tidak menyimpannya di database.',
+    'Without an account, everything stays on this device. With an account, the same data is also kept on our server with your email and a scrambled form of your password. Our server is a computer owned by the operator. Data travels to and from it through the Cloudflare network, which also processes your internet address. We use that address briefly to limit login attempts and do not keep it in the database.') },
   { title: t('Untuk apa', 'What it is for'), text: t(
-    'Menyimpan progres, menyesuaikan tingkat permainan, dan membuat laporan untuk Anda. Tidak ada iklan, pelacak pihak ketiga, obrolan, pembelian, atau papan peringkat. Data tidak dijual atau dibagikan.',
-    'To save progress, adjust the level of the games, and make reports for you. There are no ads, third-party trackers, chat, purchases or leaderboards. Data is not sold or shared.') },
+    'Menyimpan progres, menyesuaikan tingkat permainan, dan membuat laporan untuk Anda. Tidak ada iklan, pelacak pihak ketiga, obrolan, pembelian, atau papan peringkat. Data tidak dijual, dan tidak dibagikan selain kepada Cloudflare untuk menghubungkan perangkat Anda ke server.',
+    'To save progress, adjust the level of the games, and make reports for you. There are no ads, third-party trackers, chat, purchases or leaderboards. Data is not sold, and is shared with no one except Cloudflare, to connect your device to the server.') },
   { title: t('Suara', 'Voice'), text: t(
     'Kalimat dibacakan oleh mesin suara bawaan perangkat atau browser Anda. Beberapa browser memakai suara online milik pembuatnya untuk membacakan teks permainan. Permainan tidak pernah merekam suara.',
     "Lines are read by the speech engine of your device or browser. Some browsers use their maker's online voices to read the game's text. The game never records sound.") },
   { title: t('Hak Anda', 'Your rights'), text: t(
-    'Anda bisa melihat, mengubah, mengunduh, dan menghapus data kapan saja dari area orang tua. Menghapus profil atau akun langsung menghapus datanya dari server. Salinan cadangan mengikuti jadwal penghapusan cadangan.',
-    'You can view, change, download and delete the data at any time in the parent area. Deleting a profile or account removes its data from the server at once. Backup copies go when the backups expire.') },
+    'Anda bisa melihat, mengubah, mengunduh, dan menghapus data kapan saja dari area orang tua. Menghapus profil atau akun langsung menghapus datanya dari server. Data yang dihapus masih ada di salinan cadangan sampai cadangan itu dihapus, sekitar 30 hari kemudian.',
+    'You can view, change, download and delete the data at any time in the parent area. Deleting a profile or account removes its data from the server at once. Deleted data stays in backup copies until those are deleted, about 30 days later.') },
 ];
