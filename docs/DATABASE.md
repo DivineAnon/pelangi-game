@@ -6,6 +6,7 @@ Semua tabel punya kunci UUID, `created_at`, dan `updated_at`. Menghapus orang tu
 | Tabel | Isi |
 |---|---|
 | `parents` | Akun: email unik, kata sandi scrypt, versi token, versi dan waktu persetujuan |
+| `ended_sessions` | Login yang sudah keluar; tokennya ditolak walaupun belum kedaluwarsa. Terhapus setahun kemudian atau bersama akunnya |
 | `children` | Profil: nama panggilan (boleh kosong), kelompok umur, avatar, total bintang dan koin. Tanpa tanggal lahir |
 | `child_settings` | Bahasa, suara, musik, aksesori yang dipakai, waktu perubahan per isian |
 | `parent_controls` | Batas menit per hari |

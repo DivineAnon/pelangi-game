@@ -167,3 +167,19 @@ test('a deleted profile is gone for good as soon as the screen says so', async (
   await page.getByRole('button', { name: 'Main', exact: true }).click();
   await expect(page.getByText('Berapa umurmu?')).toBeVisible();
 });
+
+test('signing out ends the session on the server too', async ({ page }) => {
+  await newChild(page);
+  await parents(page);
+  await tab(page, 'Akun');
+  await page.getByRole('button', { name: 'Buat akun' }).first().click();
+  await page.getByLabel('Email').fill(`${randomUUID()}@example.test`);
+  await page.getByLabel('Kata sandi').fill(`uji-${randomUUID()}`);
+  await page.getByRole('checkbox').check();
+  await page.locator('button[type=submit]').click();
+  await tab(page, 'Keluar dari perangkat ini');
+  const ended = page.waitForResponse((r) => r.url().endsWith('/parent/logout') && r.request().method() === 'POST');
+  await page.getByRole('dialog').getByRole('button', { name: 'Keluar dari perangkat ini' }).click();
+  expect((await ended).status()).toBe(200);
+  await expect(page.getByLabel('Email')).toBeVisible();
+});

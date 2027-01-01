@@ -184,7 +184,7 @@ export function Account({ lang, onPolicy }: { lang: Lang; onPolicy: () => void }
           {token && <button type="button" className="btn btn-danger justify-self-start" onClick={() => setAsking('delete')}>{pui.deleteAccount[lang]}</button>}
         </section>
       )}
-      {asking === 'logout' && <Confirm lang={lang} title={pui.logout[lang]} text={<>{pui.logoutAsk[lang]}{waiting && <strong className="mt-2 block">{pui.logoutUnsent[lang]}</strong>}</>} yes={pui.logout[lang]} onYes={leave} onNo={() => setAsking(null)} />}
+      {asking === 'logout' && <Confirm lang={lang} title={pui.logout[lang]} text={<>{pui.logoutAsk[lang]}{waiting && <strong className="mt-2 block">{pui.logoutUnsent[lang]}</strong>}</>} yes={pui.logout[lang]} onYes={async () => { if (account?.token) await api('POST', '/parent/logout', undefined, account.token).catch(() => {}); await leave(); /* also without internet */ }} onNo={() => setAsking(null)} />}
       {asking === 'delete' && <Confirm lang={lang} title={pui.deleteAccount[lang]} text={pui.deleteAccountAsk[lang]} yes={pui.deleteYes[lang]} password onYes={async (password) => { await api('DELETE', '/parent/me', { password }, token); await leave(); }} onNo={() => setAsking(null)} />}
     </div>
   );

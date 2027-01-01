@@ -1,12 +1,12 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Throttle } from '@nestjs/throttler';
-import { categoryNames, categoryOf } from '@pelangi/content';
+import { categoryNames, categoryOf, POLICY_VERSION } from '@pelangi/content';
 import { buildReport } from '@pelangi/game-core';
 import { Transform, Type } from 'class-transformer';
 import { Equals, IsEmail, IsInt, IsOptional, IsString, Length, Matches, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 import { randomUUID } from 'node:crypto';
-import { ParentId, Public, type Claims } from './auth.guard.ts';
+import { AllowDevice, ParentId, Public, SessionId, type Claims } from './auth.guard.ts';
 import { ContentService } from './content.service.ts';
 import { ApiError, TEXT } from './http.ts';
 import { checkPassword, hashPassword } from './passwords.ts';
@@ -33,6 +33,7 @@ class ControlsDto { @ValidateIf((_, v) => v !== null) @IsInt() @Min(5) @Max(600)
 class ReportDto { @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(366) days = 30; }
 
 const slow = Throttle({ default: { limit: Number(process.env.LOGIN_LIMIT ?? 10), ttl: 60_000 } });
+const DEVICE_SECONDS = 365 * 24 * 3600;
 const unknownParent = hashPassword(randomUUID()); // checked for unknown emails, so both answers take equally long
 
 @Controller('parent')
@@ -40,10 +41,11 @@ export class ParentController {
   constructor(private readonly prisma: PrismaService, private readonly jwt: JwtService, private readonly progress: ProgressService, private readonly content: ContentService) {}
 
   private async session(p: { id: string; email: string; displayName: string | null; tokenVersion: number }) {
-    const sign = (scope: Claims['scope'], expiresIn: number) => this.jwt.signAsync({ sub: p.id, scope, v: p.tokenVersion } satisfies Claims, { expiresIn });
+    const sid = randomUUID();
+    const sign = (scope: Claims['scope'], expiresIn: number) => this.jwt.signAsync({ sub: p.id, scope, v: p.tokenVersion, sid } satisfies Claims, { expiresIn });
     return {
       parent: { id: p.id, email: p.email, displayName: p.displayName },
-      token: await sign('parent', 30 * 60), deviceToken: await sign('device', 365 * 24 * 3600),
+      token: await sign('parent', 30 * 60), deviceToken: await sign('device', DEVICE_SECONDS),
     };
   }
 
@@ -55,6 +57,8 @@ export class ParentController {
 
   @Public() @slow @Post('register')
   async register(@Body() dto: RegisterDto) {
+    // An older copy of the game shows an older policy, and the parent agrees to what they read.
+    if (dto.consentVersion !== POLICY_VERSION) throw new ApiError(409, 'policy_changed', 'The privacy policy has changed');
     const { db } = this.prisma;
     const taken = () => new ApiError(409, 'email_taken', 'This email already has an account');
     if (await db.parent.findUnique({ where: { email: dto.email }, select: { id: true } })) throw taken();
@@ -69,6 +73,14 @@ export class ParentController {
     const ok = await checkPassword(dto.password, parent?.passwordHash ?? await unknownParent);
     if (!parent || !ok) throw new ApiError(401, 'wrong_login', 'Wrong email or password');
     return this.session(parent);
+  }
+
+  /** Ends this sign-in only. The device token is enough, because the parent token is usually gone by then. */
+  @AllowDevice() @HttpCode(200) @Post('logout')
+  async logout(@ParentId() parentId: string, @SessionId() id: string) {
+    const { endedSession } = this.prisma.db;
+    await endedSession.createMany({ data: [{ id, parentId }], skipDuplicates: true });
+    await endedSession.deleteMany({ where: { parentId, createdAt: { lt: new Date(Date.now() - DEVICE_SECONDS * 1000) } } }); // expired by themselves
   }
 
   @Get('me')
