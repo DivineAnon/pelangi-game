@@ -20,4 +20,14 @@ Semua tabel punya kunci UUID, `created_at`, dan `updated_at`. Menghapus orang tu
 | `content_assets` | Semua gambar, model, dan suara; `is_temporary` menandai yang perlu aset final |
 
 Tabel tambahan dari PRD: `child_game_levels` dan `child_play_days`. `birth_year` dari contoh PRD sengaja tidak dibuat karena kelompok umur sudah cukup.
-Batas nilai (skor, menit, bintang) dijaga `CHECK` di migrasi pertama. Cadangan database diatur di tempat hosting; belum ada.
+Batas nilai (skor, menit, bintang) dijaga `CHECK` di migrasi pertama.
+
+## Cadangan
+
+Selama server berada di Mac pengelola, `~/Backups/pelangi/backup.sh` (di luar repo) mencadangkan database setiap hari pukul 12.00. Setelah
+cadangan baru lolos pemeriksaan, cadangan yang lebih tua dari 30 hari dihapus. Angka ini dijanjikan di kebijakan privasi
+(`packages/content/src/parent.ts`), jadi ubah keduanya bersama. Hosting nanti harus memakai masa simpan yang sama.
+
+Memulihkan cadangan menghidupkan lagi akun dan profil yang sudah dihapus orang tua. Sebelum memulihkan, simpan `id` dari tabel `parents`
+dan `children` di database yang sekarang; sesudahnya, hapus baris yang `id`-nya tidak ada di daftar itu. Kalau database yang sekarang tidak
+bisa dibaca, beri tahu orang tua bahwa penghapusan setelah tanggal cadangan perlu diulang.

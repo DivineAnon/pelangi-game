@@ -76,7 +76,7 @@ Untuk anak yang punya akun, kejadian yang sama dikirim ke server saat ada intern
 ## Sebelum rilis
 
 1. Kompilasi dan uji di HP Android serta iPhone/iPad asli; uji Safari dan Firefox; dengarkan suaranya.
-2. Rekaman pengisi suara; isi kontak privasi (`NEXT_PUBLIC_PRIVACY_CONTACT`).
+2. Rekaman pengisi suara. Nama dan kontak pengelola di kebijakan privasi diisi saat membangun web lewat `NEXT_PUBLIC_PRIVACY_NAME` dan `NEXT_PUBLIC_PRIVACY_CONTACT` (simpan di `apps/web/.env.production.local`, jangan di-commit). Tanpa keduanya, bagian itu tidak tampil.
 3. Hosting API dan database dengan https, cadangan terjadwal, serta header keamanan (CSP) di hosting web.
 4. Penyedia email untuk pemulihan kata sandi.
 5. Tinjauan hukum privasi (UU PDP, aturan aplikasi anak di Play Store dan App Store) dan uji keamanan oleh pihak lain.

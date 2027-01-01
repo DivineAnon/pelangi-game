@@ -192,12 +192,17 @@ export function Account({ lang, onPolicy }: { lang: Lang; onPolicy: () => void }
 
 export function Privacy({ lang }: { lang: Lang }) {
   const children = useStore((s) => s.save.children);
+  const operator = process.env.NEXT_PUBLIC_PRIVACY_NAME;
   const contact = process.env.NEXT_PUBLIC_PRIVACY_CONTACT;
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
       <section className="card grid gap-4">
         {policy.map((p) => <div key={p.title.en} className="max-w-prose"><h2>{p.title[lang]}</h2><p className="mt-1">{p.text[lang]}</p></div>)}
-        {contact && <p>{contact}</p>}
+        {operator && contact && (
+          <div className="max-w-prose"><h2>{pui.operator[lang]}</h2>
+            <p className="mt-1">{pui.runBy[lang]} <strong>{operator}</strong>. {pui.contactUs[lang]} {contact.includes('@') ? <a className="font-bold break-words underline" href={`mailto:${contact}`}>{contact}</a> : <strong>{contact}</strong>}.</p>
+          </div>
+        )}
       </section>
       {children.length > 0 && (
         <section className="card">
